@@ -47,7 +47,15 @@ func RunSerialized(m *testing.M) int {
 		fmt.Fprintf(os.Stderr, "testutil: purge stale outbox rows: %v\n", err)
 		return 1
 	}
-	return m.Run()
+	code := m.Run()
+	if code == 0 {
+		// Ledger invariant sweep: whatever the tests did, the books must still balance.
+		if msg := sweepLedger(ctx, url); msg != "" {
+			reportSweep(msg)
+			return 1
+		}
+	}
+	return code
 }
 
 // PoolFromEnv connects to TEST_DATABASE_URL or skips the test.
