@@ -1,0 +1,627 @@
+{
+  "GET /v1/admin/ai/keys": {
+    "body": null,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/ai/settings": {
+    "body": [
+      {
+        "function_name": "fraud_advising",
+        "key_active": null,
+        "key_id": "<zero-uuid>",
+        "key_name": null,
+        "model_name": "mock",
+        "provider": "mock"
+      },
+      {
+        "function_name": "kyc_scoring",
+        "key_active": null,
+        "key_id": "<zero-uuid>",
+        "key_name": null,
+        "model_name": "mock",
+        "provider": "mock"
+      }
+    ],
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/approvals": {
+    "body": {
+      "approvals": null,
+      "limit": 10,
+      "page": 1,
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/attention/summary": {
+    "body": {
+      "compensation_failed_workflows": 0,
+      "needs_manual_approvals": 0,
+      "total": 0
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/audit": {
+    "body": {
+      "limit": 10,
+      "logs": [],
+      "page": 1,
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/fraud-flags": {
+    "body": {
+      "flags": [],
+      "limit": 10,
+      "page": 1,
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/kyc": {
+    "body": {
+      "items": [],
+      "limit": 10,
+      "page": 1,
+      "requests": [],
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/offers": {
+    "body": {
+      "limit": 10,
+      "offers": [
+        {
+          "authorized_services_count": 5,
+          "code": "OFFER_CUST_L0",
+          "created_at": "<timestamp>",
+          "id": "<uuid:1>",
+          "is_active": true,
+          "level": 0,
+          "max_bank_accounts": 1,
+          "name": "Personal (unverified)",
+          "primary_pocket_max": 25000,
+          "role": "customer",
+          "updated_at": "<timestamp>",
+          "updated_by": "policy-2026-11-21"
+        },
+        {
+          "authorized_services_count": 5,
+          "code": "OFFER_CUST_L1",
+          "created_at": "<timestamp>",
+          "id": "<uuid:2>",
+          "is_active": true,
+          "level": 1,
+          "max_bank_accounts": 2,
+          "name": "Personal (KYC tier 1)",
+          "primary_pocket_max": 1000000,
+          "role": "customer",
+          "updated_at": "<timestamp>",
+          "updated_by": "policy-2026-11-21"
+        },
+        {
+          "authorized_services_count": 5,
+          "code": "OFFER_CUST_L2",
+          "created_at": "<timestamp>",
+          "id": "<uuid:3>",
+          "is_active": true,
+          "level": 2,
+          "max_bank_accounts": 5,
+          "name": "Personal (KYC tier 2)",
+          "primary_pocket_max": 5000000,
+          "role": "customer",
+          "updated_at": "<timestamp>",
+          "updated_by": "policy-2026-11-21"
+        },
+        {
+          "authorized_services_count": 5,
+          "code": "OFFER_BIZ_STARTER",
+          "created_at": "<timestamp>",
+          "id": "<uuid:4>",
+          "is_active": true,
+          "level": 3,
+          "max_bank_accounts": 10,
+          "name": "Business Starter (Maker/Checker L1)",
+          "primary_pocket_max": 4000000,
+          "role": "merchant",
+          "updated_at": "<timestamp>",
+          "updated_by": "hieumt"
+        },
+        {
+          "authorized_services_count": 0,
+          "code": "OFFER_BIZ_ENT",
+          "created_at": "<timestamp>",
+          "id": "<uuid:5>",
+          "is_active": true,
+          "level": 5,
+          "max_bank_accounts": 20,
+          "name": "Business Enterprise (Maker/Checker L2)",
+          "primary_pocket_max": 20000000,
+          "role": "merchant",
+          "updated_at": "<timestamp>",
+          "updated_by": "admin.root"
+        }
+      ],
+      "page": 1,
+      "total": 5,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/offers/:id": {
+    "body": {
+      "code": "ERR_INTERNAL",
+      "message": "internal error",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 500
+  },
+  "GET /v1/admin/orgs": {
+    "body": {
+      "limit": 10,
+      "organizations": null,
+      "page": 1,
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/orgs/:id/policies": {
+    "body": {
+      "policies": null
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/recon/runs/:date": {
+    "body": {
+      "items": [],
+      "limit": 10,
+      "page": 1,
+      "report_url": "",
+      "run": null,
+      "total": 0,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/services": {
+    "body": {
+      "limit": 10,
+      "page": 1,
+      "services": [
+        {
+          "action_priority": "after_gl",
+          "actions": "W10=",
+          "amount_formula": "e30=",
+          "category": "wallet",
+          "channels": "WyJNb2JpbGUiXQ==",
+          "code": "VAULT_SAVINGS",
+          "confirmation": true,
+          "created_at": "<timestamp>",
+          "full_name": "Vault Savings & Round-up",
+          "id": "<uuid:1>",
+          "input_fields": "W10=",
+          "ledger_txn_type": "vault_move",
+          "name": "Vault savings",
+          "service_note": null,
+          "service_target": "vault",
+          "status": "active",
+          "transaction_type": "Normal Transaction",
+          "wallet_strategy": "user_to_vault",
+          "workflow_name": "p2p_transfer"
+        },
+        {
+          "action_priority": "before_gl",
+          "actions": "W10=",
+          "amount_formula": "e30=",
+          "category": "payment",
+          "channels": "WyJNb2JpbGUiXQ==",
+          "code": "MONEY_REQUEST",
+          "confirmation": true,
+          "created_at": "<timestamp>",
+          "full_name": "Request Money & Split Bill Service",
+          "id": "<uuid:2>",
+          "input_fields": "W10=",
+          "ledger_txn_type": "p2p",
+          "name": "Request money & split bill",
+          "service_note": null,
+          "service_target": "request_money",
+          "status": "active",
+          "transaction_type": "Normal Transaction",
+          "wallet_strategy": "user_to_user",
+          "workflow_name": "p2p_transfer"
+        },
+        {
+          "action_priority": "before_gl",
+          "actions": "W3siY29kZSI6ICJnbF9wb3N0aW5nIiwgIm5hbWUiOiAiTGVkZ2VyIHBvc3RpbmcgKEdMIFBvc3RpbmcpIiwgInR5cGUiOiAiR0wgUG9zdGluZyIsICJtZXRob2QiOiAicGVyZm9ybUFjdGlvbiIsICJyZXF1aXJlZCI6IHRydWUsICJlbnRyeV9wb2ludCI6ICJtb2RlbDp0cmFuc2RlZmluaXRpb24ifSwgeyJjb2RlIjogImJhbmtfZ2F0ZXdheV9ub3RpZnkiLCAibmFtZSI6ICJOb3RpZnkgcGFydG5lciBiYW5rIGdhdGV3YXkiLCAidHlwZSI6ICJEaXJlY3Rpb25hbCBJbnRlZ3JhdGlvbiIsICJtZXRob2QiOiAiUE9TVCIsICJyZXF1aXJlZCI6IGZhbHNlLCAiZW50cnlfcG9pbnQiOiAiaHR0cHM6Ly9hcGkuYmFua3BhcnRuZXIudm4vdjEvcDJwLW5vdGlmeSJ9XQ==",
+          "amount_formula": "e30=",
+          "category": "transfer",
+          "channels": "WyJNb2JpbGUiLCAiV2ViIl0=",
+          "code": "P2P_TRANSFER",
+          "confirmation": true,
+          "created_at": "<timestamp>",
+          "full_name": "Subscriber Transfer To Wallet (P2P)",
+          "id": "<uuid:3>",
+          "input_fields": "W3sibmFtZSI6ICJTRVJWSUNFSUQiLCAicnVsZSI6ICJtYXBwaW5nIiwgInR5cGUiOiAic3RyaW5nIiwgIm9yZGVyIjogMSwgInJlcXVpcmVkIjogdHJ1ZX0sIHsibmFtZSI6ICJBTU9VTlQiLCAicnVsZSI6ICJtYXBwaW5nIiwgInR5cGUiOiAiZmxvYXQiLCAib3JkZXIiOiAyLCAicmVxdWlyZWQiOiB0cnVlfV0=",
+          "ledger_txn_type": "p2p",
+          "name": "P2P transfer",
+          "service_note": null,
+          "service_target": "p2p_wallet",
+          "status": "active",
+          "transaction_type": "Normal Transaction",
+          "wallet_strategy": "user_to_user",
+          "workflow_name": "p2p_transfer"
+        },
+        {
+          "action_priority": "before_gl",
+          "actions": "W10=",
+          "amount_formula": "e30=",
+          "category": "org",
+          "channels": "WyJXZWIgQWRtaW4iXQ==",
+          "code": "ORG_DISBURSEMENT",
+          "confirmation": true,
+          "created_at": "<timestamp>",
+          "full_name": "Corporate Payroll Disbursement",
+          "id": "<uuid:4>",
+          "input_fields": "W10=",
+          "ledger_txn_type": "org_disbursement",
+          "name": "Corporate payroll",
+          "service_note": null,
+          "service_target": "disbursement",
+          "status": "active",
+          "transaction_type": "Normal Transaction",
+          "wallet_strategy": "org_to_user",
+          "workflow_name": "org_disbursement"
+        },
+        {
+          "action_priority": "before_gl",
+          "actions": "W10=",
+          "amount_formula": "e30=",
+          "category": "wallet",
+          "channels": "WyJNb2JpbGUiXQ==",
+          "code": "TOPUP_BANK",
+          "confirmation": true,
+          "created_at": "<timestamp>",
+          "full_name": "Bank Account Cash In Service",
+          "id": "<uuid:5>",
+          "input_fields": "W10=",
+          "ledger_txn_type": "topup",
+          "name": "Bank top-up",
+          "service_note": null,
+          "service_target": "cash_in",
+          "status": "active",
+          "transaction_type": "Normal Transaction",
+          "wallet_strategy": "syscash_to_user",
+          "workflow_name": "p2p_transfer"
+        }
+      ],
+      "total": 5,
+      "total_pages": 1
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/services/:id": {
+    "body": {
+      "code": "ERR_INTERNAL",
+      "message": "internal error",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 500
+  },
+  "GET /v1/admin/workflows": {
+    "body": {
+      "limit": 10,
+      "page": 1,
+      "total": 0,
+      "total_pages": 1,
+      "workflows": null
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/workflows/:id": {
+    "body": {
+      "code": "ERR_INTERNAL",
+      "message": "internal error",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 500
+  },
+  "POST /v1/admin/ai/keys": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createKeyReq.Name' Error:Field validation for 'Name' failed on the 'required' tag\nKey: 'createKeyReq.Provider' Error:Field validation for 'Provider' failed on the 'required' tag\nKey: 'createKeyReq.APIKey' Error:Field validation for 'APIKey' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/approvals/:id/decide": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'adminDecideReq.Action' Error:Field validation for 'Action' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/fraud-flags/:id/resolve": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'resolveFlagReq.Action' Error:Field validation for 'Action' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/kyc/:id/review": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'kycReviewReq.Action' Error:Field validation for 'Action' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/recon/run": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'reconRunReq.Date' Error:Field validation for 'Date' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/reversals": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createReversalReq.RefCode' Error:Field validation for 'RefCode' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/users/:id/pin/reset": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "reason (10 to 255 characters) is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/users/:id/totp/reset": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "reason (10 to 255 characters) is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/admin/ai/keys/:id": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'updateKeyReq.Name' Error:Field validation for 'Name' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/admin/ai/settings": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'updateSettingReq.FunctionName' Error:Field validation for 'FunctionName' failed on the 'required' tag\nKey: 'updateSettingReq.Provider' Error:Field validation for 'Provider' failed on the 'required' tag\nKey: 'updateSettingReq.ModelName' Error:Field validation for 'ModelName' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/admin/orgs/:id/policies": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'adminUpdatePolicyReq.Name' Error:Field validation for 'Name' failed on the 'required' tag\nKey: 'adminUpdatePolicyReq.Tiers' Error:Field validation for 'Tiers' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/admin/services/:id": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'updateServiceStatusReq.Status' Error:Field validation for 'Status' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  }
+}
