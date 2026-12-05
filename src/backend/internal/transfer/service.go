@@ -29,6 +29,19 @@ import (
 
 var ErrReceiverNotFound = errors.New("receiver not found")
 
+// defaultServiceCode is the service a request falls back to when it names none or an unknown one.
+// The string is a services.code value seeded by the migrations and part of the engine request hash:
+// it must not change.
+const defaultServiceCode = "P2P_TRANSFER"
+
+// The wallet strategies a service row can name (services.wallet_strategy), in the order planWallets
+// switches on them. The strings come from the database and must not change.
+const (
+	strategyUserToUser   = "user_to_user"
+	strategySysCashToUsr = "syscash_to_user"
+	strategyUserToVault  = "user_to_vault"
+)
+
 type Service struct {
 	pool    *pgxpool.Pool
 	q       *store.Queries
@@ -111,7 +124,7 @@ func (s *Service) TransferToUser(ctx context.Context, senderID, receiverID uuid.
 	if err != nil {
 		return Result{}, err
 	}
-	if err := s.guard.CheckAmount(ctx, senderID, "P2P_TRANSFER", amount); err != nil {
+	if err := s.guard.CheckAmount(ctx, senderID, defaultServiceCode, amount); err != nil {
 		return Result{}, err
 	}
 	_, err = s.q.GetUserStatusByID(ctx, receiverID)
@@ -313,12 +326,12 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	// 1. Fetch Service config dynamically from Database
 	srvCode := strings.ToUpper(strings.TrimSpace(input.ServiceCode))
 	if srvCode == "" {
-		srvCode = "P2P_TRANSFER"
+		srvCode = defaultServiceCode
 	}
 	srv, err := s.q.GetServiceByCode(ctx, srvCode)
 	if err != nil {
 		// Fallback to default P2P_TRANSFER service if code not found
-		srv, err = s.q.GetServiceByCode(ctx, "P2P_TRANSFER")
+		srv, err = s.q.GetServiceByCode(ctx, defaultServiceCode)
 		if err != nil {
 			return EngineRequestResult{}, errors.New("service catalog unavailable")
 		}
@@ -332,7 +345,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	// strategy from the service row (G1). Flag off falls back to legacy P2P.
 	txnType := store.TxnTypeP2p
 	defName := s.defName
-	strategy := "user_to_user"
+	strategy := strategyUserToUser
 	if s.dynamicDispatch {
 		txnType = srv.LedgerTxnType
 		defName = srv.WorkflowName
@@ -341,7 +354,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 
 	// 2. OfferGuard: package limits + required auth method (G2/G3). Runs before
 	// any wallet work so an over-limit request never reaches the engine.
-	authReq := "pin"
+	authReq := authPIN
 	if s.guardOn {
 		decision, gerr := s.guard.Check(ctx, input.SenderUserID, srv.Code, txnType, input.Amount)
 		if gerr != nil {
@@ -349,7 +362,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 		}
 		authReq = decision.AuthMethod
 	}
-	if authReq == "2fa" {
+	if authReq == authTwoFA {
 		// ADR-0017: the 2fa band needs an enrolled second factor. Without one the request is
 		// refused up front (nothing is held), with an error that tells the user to enrol.
 		if s.authn == nil {
@@ -481,7 +494,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 func engineRequestHash(in EngineRequestInput) string {
 	svc := strings.ToUpper(strings.TrimSpace(in.ServiceCode))
 	if svc == "" {
-		svc = "P2P_TRANSFER"
+		svc = defaultServiceCode
 	}
 	receiverID := ""
 	if in.ReceiverID != nil {
@@ -504,7 +517,7 @@ type enginePlan struct {
 // and user_to_vault (savings) are wired; org_to_user is still deferred.
 func (s *Service) planWallets(ctx context.Context, strategy string, input EngineRequestInput) (enginePlan, error) {
 	switch strategy {
-	case "user_to_vault": // VAULT_SAVINGS: main <-> one of the caller's vaults
+	case strategyUserToVault: // VAULT_SAVINGS: main <-> one of the caller's vaults
 		// Both wallets belong to the caller, so the only thing that can be
 		// abused here is the vault id — resolved owner-scoped below.
 		rawID, _ := input.ExtraParams["vault_id"].(string)
@@ -537,7 +550,7 @@ func (s *Service) planWallets(ctx context.Context, strategy string, input Engine
 			return enginePlan{}, vault.ErrDirectionInvalid
 		}
 
-	case "syscash_to_user": // TOPUP_BANK: SYSTEM_CASH_IN -> user's own wallet
+	case strategySysCashToUsr: // TOPUP_BANK: SYSTEM_CASH_IN -> user's own wallet
 		sys, err := s.q.GetSystemWallet(ctx, pgtype.Text{String: "SYSTEM_CASH_IN", Valid: true})
 		if err != nil {
 			return enginePlan{}, wallet.ErrWalletNotFound
@@ -548,7 +561,7 @@ func (s *Service) planWallets(ctx context.Context, strategy string, input Engine
 		}
 		return enginePlan{senderWalletID: sys.ID, receiverWalletID: usr.ID, checkBalance: false}, nil
 
-	case "user_to_user": // P2P_TRANSFER / MONEY_REQUEST: user -> user
+	case strategyUserToUser: // P2P_TRANSFER / MONEY_REQUEST: user -> user
 		var receiverID uuid.UUID
 		if input.ReceiverID != nil {
 			receiverID = *input.ReceiverID
