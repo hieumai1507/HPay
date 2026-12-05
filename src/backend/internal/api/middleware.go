@@ -2,15 +2,44 @@ package api
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/hieumai1507/hpay-backend/internal/auth"
 )
+
+// requestID tags every request; propagated into logs and (later) events.
+func requestID() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id := c.GetHeader("X-Request-Id")
+		if id == "" {
+			id = uuid.NewString()
+		}
+		c.Set("request_id", id)
+		c.Writer.Header().Set("X-Request-Id", id)
+		c.Next()
+	}
+}
+
+func accessLog(log *slog.Logger) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		log.Info("http",
+			"request_id", c.GetString("request_id"),
+			"method", c.Request.Method,
+			"path", c.FullPath(),
+			"status", c.Writer.Status(),
+			"dur_ms", time.Since(start).Milliseconds(),
+		)
+	}
+}
 
 // RequireAuth validates the Bearer access token and stores identity in context.
 func RequireAuth(issuer *auth.JWTIssuer) gin.HandlerFunc {
