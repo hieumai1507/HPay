@@ -26,28 +26,6 @@ func (h *WalletHandler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"wallets": rows})
 }
 
-type topupReq struct {
-	Amount int64 `json:"amount" binding:"required"`
-}
-
-func (h *WalletHandler) Topup(c *gin.Context) {
-	var req topupReq
-	if err := c.ShouldBindJSON(&req); err != nil {
-		respondValidation(c, err.Error())
-		return
-	}
-	res, err := h.svc.Topup(c.Request.Context(), mustUserID(c), req.Amount, c.GetString("idempotency_key"))
-	if err != nil {
-		respondErr(c, err)
-		return
-	}
-	status := http.StatusCreated
-	if res.Duplicate {
-		status = http.StatusOK // E01: same key -> original transaction
-	}
-	c.JSON(status, res)
-}
-
 func (h *WalletHandler) History(c *gin.Context) {
 	before := time.Now().Add(time.Minute)
 	beforeID := uuid.Max

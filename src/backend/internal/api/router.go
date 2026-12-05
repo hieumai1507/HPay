@@ -315,10 +315,3 @@ func healthz(d Deps) gin.HandlerFunc {
 		c.JSON(status, healthBody(d.Cfg, pgErr, redisErr))
 	}
 }
-
-func statusWord(code int) string {
-	if code == http.StatusOK {
-		return "ok"
-	}
-	return "degraded"
-}
