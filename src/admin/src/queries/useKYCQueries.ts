@@ -62,17 +62,3 @@ export function toneForVerdict(verdict: string): BadgeTone {
   if (v.includes('fail') || v.includes('reject') || v.includes('fake')) return 'danger';
   return 'neutral';
 }
-
-export function toneForStatus(status: string): BadgeTone {
-  switch (status) {
-    case 'verified':
-    case 'auto_approved':
-      return 'success';
-    case 'manual_review':
-      return 'warning';
-    case 'rejected':
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}

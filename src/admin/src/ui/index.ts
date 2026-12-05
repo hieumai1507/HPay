@@ -1,5 +1,4 @@
 export { Badge } from './Badge';
-export { BarChart } from './BarChart';
 export { Tabs } from './Tabs';
 export { Toasts } from './Toasts';
 export type { BadgeTone } from './Badge';

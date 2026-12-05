@@ -23,15 +23,6 @@ export interface Paged<T> {
   total: number;
 }
 
-export interface PaginatedResponse<T> {
-  items?: T[];
-  data?: T[];
-  total?: number;
-  page?: number;
-  limit?: number;
-  totalPages?: number;
-}
-
 /**
  * Builds a URL query string from an AdminQueryParams object, skipping undefined, null, or empty string values.
  */
