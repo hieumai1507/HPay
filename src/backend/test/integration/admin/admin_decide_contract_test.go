@@ -12,6 +12,7 @@ package admin
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -144,6 +145,25 @@ func TestAdminDecide_RefusalOrder(t *testing.T) {
 			t.Fatalf("%d approve audit rows after a refusal, want 0", n)
 		}
 	})
+}
+
+// The policy snapshot frozen at creation is the only thing the decision is evaluated against. One that
+// cannot be read must stop the decision (fail closed): nothing is recorded, nothing is finalized. If the
+// parse error were ignored, the request would be evaluated against an EMPTY policy instead.
+func TestAdminDecide_ACorruptPolicySnapshotStopsTheDecision(t *testing.T) {
+	ctx := context.Background()
+	r := newReversalRequest(t)
+	// valid jsonb, wrong shape: an array cannot be read as a PolicySnapshot object
+	if _, err := r.e.Pool.Exec(ctx, `UPDATE approval_requests SET policy_snapshot = '[]'::jsonb WHERE id=$1`, r.reqID); err != nil {
+		t.Fatal(err)
+	}
+	_, err := r.e.Asvc.AdminDecide(ctx, r.second, r.reqID, true, "go")
+	if err == nil || !strings.Contains(err.Error(), "policy snapshot corrupt") {
+		t.Fatalf("err = %v, want a 'policy snapshot corrupt' error", err)
+	}
+	if r.status(t) != "pending" || r.actions(t) != 0 {
+		t.Fatalf("a failed decision changed state: %s, %d actions", r.status(t), r.actions(t))
+	}
 }
 
 func TestAdminDecide_OutcomesAndAuditRow(t *testing.T) {
