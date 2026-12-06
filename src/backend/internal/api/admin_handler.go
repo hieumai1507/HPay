@@ -122,10 +122,7 @@ func (h *AdminHandler) Login(c *gin.Context) {
 }
 
 func (h *AdminHandler) KYCQueue(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	tab := query.Tab
 	if tab == "" {
 		tab = c.Query("tab")

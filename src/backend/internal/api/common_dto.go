@@ -4,6 +4,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	"github.com/hieumai1507/hpay-backend/internal/listing"
 )
 
@@ -30,6 +32,16 @@ type CommonQueryParams struct {
 
 // AdminPaginationQuery is an alias for CommonQueryParams
 type AdminPaginationQuery = CommonQueryParams
+
+// bindPageQuery binds the shared list query of an admin endpoint. A malformed query is never an
+// error here: the values are clamped to the defaults instead (a bad page or limit still yields 200).
+func bindPageQuery(c *gin.Context) AdminPaginationQuery {
+	var query AdminPaginationQuery
+	if err := c.ShouldBindQuery(&query); err != nil {
+		query.Normalize()
+	}
+	return query
+}
 
 func (q *CommonQueryParams) Normalize() {
 	if q.Page < 1 {
