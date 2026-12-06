@@ -12,6 +12,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/hieumai1507/hpay-backend/internal/auth"
+	"github.com/hieumai1507/hpay-backend/internal/platform/config"
 )
 
 // requestID tags every request; propagated into logs and (later) events.
@@ -23,6 +24,21 @@ func requestID() gin.HandlerFunc {
 		}
 		c.Set("request_id", id)
 		c.Writer.Header().Set("X-Request-Id", id)
+		c.Next()
+	}
+}
+
+// securityHeaders sets baseline response headers. HSTS only in production,
+// where the service is served over TLS by the proxy.
+func securityHeaders(cfg config.Config) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		h := c.Writer.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
+		if cfg.IsProduction() {
+			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		}
 		c.Next()
 	}
 }

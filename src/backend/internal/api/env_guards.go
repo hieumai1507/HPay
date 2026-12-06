@@ -49,21 +49,6 @@ func healthBody(cfg config.Config, pgErr, redisErr error) gin.H {
 	}
 }
 
-// securityHeaders sets baseline response headers. HSTS only in production,
-// where the service is served over TLS by the proxy.
-func securityHeaders(cfg config.Config) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		h := c.Writer.Header()
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "no-referrer")
-		h.Set("X-Frame-Options", "DENY")
-		if cfg.IsProduction() {
-			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-		}
-		c.Next()
-	}
-}
-
 // applyTrustedProxies makes ClientIP trust X-Forwarded-For only from the
 // configured proxies. With none configured the socket address is used, so a
 // forged header cannot change the IP the rate limiter keys on.
