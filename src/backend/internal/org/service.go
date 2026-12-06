@@ -393,39 +393,9 @@ func (s *Service) CreateDisbursement(ctx context.Context, actorID, orgID uuid.UU
 		return replayDisbursement(old), nil
 	}
 
-	receiver, err := s.q.GetUserByPhone(ctx, receiverPhone)
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return DisbursementResult{}, ErrReceiverNotFound
-		}
-		return DisbursementResult{}, err
-	}
-	receiverWallet, err := s.q.GetUserMainWallet(ctx, store.GetUserMainWalletParams{OwnerID: receiver.ID, Currency: wallet.DefaultCurrency})
-	if err != nil {
-		return DisbursementResult{}, ErrReceiverNotFound
-	}
-	orgWallet, err := s.q.GetOrgMainWallet(ctx, store.GetOrgMainWalletParams{OwnerID: orgID, Currency: wallet.DefaultCurrency})
-	if err != nil {
-		return DisbursementResult{}, wallet.ErrWalletNotFound
-	}
-
-	// Fail fast when no policy could ever match — the pause hook would fail
-	// the instance later, but the maker deserves an immediate answer.
-	if _, err := s.q.GetActivePolicyForAmount(ctx, store.GetActivePolicyForAmountParams{
-		OrgID: orgID, Amount: amount,
-	}); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return DisbursementResult{}, approval.ErrNoPolicy
-		}
-		return DisbursementResult{}, err
-	}
-
-	feeAmt, err := s.fees.For(ctx, store.TxnTypeOrgDisbursement, store.KycStatusNone, amount)
+	orgWallet, receiverWallet, feeAmt, err := s.preflightDisbursement(ctx, orgID, receiverPhone, amount)
 	if err != nil {
 		return DisbursementResult{}, err
-	}
-	if orgWallet.Balance < amount+feeAmt {
-		return DisbursementResult{}, ledger.ErrInsufficientBalance // soft; hard check in MOVE_FUNDS
 	}
 
 	tx, err := s.pool.Begin(ctx)
@@ -464,6 +434,47 @@ func (s *Service) CreateDisbursement(ctx context.Context, actorID, orgID uuid.UU
 	}
 	return DisbursementResult{RefCode: txn.RefCode, Status: string(txn.Status), Amount: amount,
 		Fee: feeAmt, Total: amount + feeAmt, CreatedAt: txn.CreatedAt.Time}, nil
+}
+
+// preflightDisbursement is the maker's fail-fast read-only part of CreateDisbursement, run before the
+// transaction opens: it resolves the receiver and both wallets, checks that some policy could ever
+// match the amount, prices the fee and soft-checks the org balance (the hard check is MOVE_FUNDS).
+func (s *Service) preflightDisbursement(ctx context.Context, orgID uuid.UUID, receiverPhone string, amount int64) (orgWallet store.GetOrgMainWalletRow, receiverWallet store.GetUserMainWalletRow, fee int64, err error) {
+	receiver, err := s.q.GetUserByPhone(ctx, receiverPhone)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return orgWallet, receiverWallet, 0, ErrReceiverNotFound
+		}
+		return orgWallet, receiverWallet, 0, err
+	}
+	receiverWallet, err = s.q.GetUserMainWallet(ctx, store.GetUserMainWalletParams{OwnerID: receiver.ID, Currency: wallet.DefaultCurrency})
+	if err != nil {
+		return orgWallet, receiverWallet, 0, ErrReceiverNotFound
+	}
+	orgWallet, err = s.q.GetOrgMainWallet(ctx, store.GetOrgMainWalletParams{OwnerID: orgID, Currency: wallet.DefaultCurrency})
+	if err != nil {
+		return orgWallet, receiverWallet, 0, wallet.ErrWalletNotFound
+	}
+
+	// Fail fast when no policy could ever match — the pause hook would fail
+	// the instance later, but the maker deserves an immediate answer.
+	if _, err := s.q.GetActivePolicyForAmount(ctx, store.GetActivePolicyForAmountParams{
+		OrgID: orgID, Amount: amount,
+	}); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return orgWallet, receiverWallet, 0, approval.ErrNoPolicy
+		}
+		return orgWallet, receiverWallet, 0, err
+	}
+
+	fee, err = s.fees.For(ctx, store.TxnTypeOrgDisbursement, store.KycStatusNone, amount)
+	if err != nil {
+		return orgWallet, receiverWallet, 0, err
+	}
+	if orgWallet.Balance < amount+fee {
+		return orgWallet, receiverWallet, 0, ledger.ErrInsufficientBalance // soft; hard check in MOVE_FUNDS
+	}
+	return orgWallet, receiverWallet, fee, nil
 }
 
 // --- helpers --------------------------------------------------------------------
