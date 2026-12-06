@@ -8,7 +8,7 @@ import {
 import { useOffers, type OfferPackage } from '@/queries';
 import { Badge, ErrorNotice } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<OfferPackage>();
 
@@ -98,7 +98,7 @@ export default function OfferFactoryPage() {
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

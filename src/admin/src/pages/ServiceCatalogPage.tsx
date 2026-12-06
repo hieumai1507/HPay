@@ -10,7 +10,7 @@ import { useAdminStore } from '@/stores/admin';
 import { ServicePipelineModal } from '@/features/services/ServicePipelineModal';
 import { Badge, ErrorNotice, Modal, NotAvailableNote } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<ServiceItem>();
 
@@ -161,7 +161,7 @@ export default function ServiceCatalogPage() {
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

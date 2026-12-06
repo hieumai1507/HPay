@@ -11,7 +11,7 @@ import { ACTION_PERMISSION, NO_PERMISSION_REASON } from '@/lib/access';
 import { formatUsd } from '@/lib/money';
 import { useAdminStore } from '@/stores/admin';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<FraudFlagItem>();
 
@@ -174,7 +174,7 @@ export default function FraudPage() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

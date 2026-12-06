@@ -7,7 +7,7 @@ import {
 import { useAuditQueries, type AuditLogItem } from '@/queries';
 import { Badge, ErrorNotice } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<AuditLogItem>();
 
@@ -82,7 +82,7 @@ export default function AuditPage() {
     // The server already sliced the page, so the table must not slice again.
     manualPagination: true,
     manualSorting: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

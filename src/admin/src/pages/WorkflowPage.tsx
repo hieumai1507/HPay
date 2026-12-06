@@ -9,7 +9,7 @@ import { useWorkflowInstances, type WorkflowInstance } from '@/queries';
 import { Badge, ErrorNotice } from '@/ui';
 import { formatUsd } from '@/lib/money';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<WorkflowInstance>();
 
@@ -101,7 +101,7 @@ export default function WorkflowPage() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

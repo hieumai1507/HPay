@@ -3,7 +3,7 @@ import { useReactTable, getCoreRowModel, createColumnHelper } from '@tanstack/re
 
 import { ApiError } from '@/api/errors';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 import {
   useAdminApprovals,
   useDecideApproval,
@@ -151,7 +151,7 @@ export default function MyTasksPage() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (
