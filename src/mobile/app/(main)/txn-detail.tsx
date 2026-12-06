@@ -17,6 +17,7 @@ import {
   type Status,
   type TimelineStepState,
 } from '@/src/ui';
+import { formatDateTime } from '@/src/lib/datetime';
 
 const STEP_LABEL: Record<string, string> = {
   VALIDATE: 'Checking details',
@@ -85,7 +86,7 @@ export default function TxnDetailScreen() {
               <Row label="Fee" value={formatAmountUSD(BigInt(q.data.fee))} />
             )}
             {q.data.note ? <Row label="Note" value={q.data.note} /> : null}
-            <Row label="Time" value={new Date(q.data.created_at).toLocaleString('en-GB')} />
+            <Row label="Time" value={formatDateTime(q.data.created_at)} />
             <Pressable onPress={copyRef} accessibilityRole="button" accessibilityLabel="Copy transaction ID">
               <View className="flex-row justify-between gap-3">
                 <Text className="text-sm text-slate-500">Transaction ID</Text>
