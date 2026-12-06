@@ -324,10 +324,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	}
 
 	// 1. Fetch Service config dynamically from Database
-	srvCode := strings.ToUpper(strings.TrimSpace(input.ServiceCode))
-	if srvCode == "" {
-		srvCode = defaultServiceCode
-	}
+	srvCode := normalizeServiceCode(input.ServiceCode)
 	srv, err := s.q.GetServiceByCode(ctx, srvCode)
 	if err != nil {
 		// Fallback to default P2P_TRANSFER service if code not found
@@ -489,13 +486,19 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	}, nil
 }
 
+// normalizeServiceCode upper-cases and trims a requested service code; an empty one means the default service.
+func normalizeServiceCode(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if code == "" {
+		return defaultServiceCode
+	}
+	return code
+}
+
 // engineRequestHash binds an Idempotency-Key to the fields that define an engine
 // operation. json.Marshal sorts map keys, so extra_params is canonical.
 func engineRequestHash(in EngineRequestInput) string {
-	svc := strings.ToUpper(strings.TrimSpace(in.ServiceCode))
-	if svc == "" {
-		svc = defaultServiceCode
-	}
+	svc := normalizeServiceCode(in.ServiceCode)
 	receiverID := ""
 	if in.ReceiverID != nil {
 		receiverID = in.ReceiverID.String()
