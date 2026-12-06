@@ -351,34 +351,9 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 
 	// 2. OfferGuard: package limits + required auth method (G2/G3). Runs before
 	// any wallet work so an over-limit request never reaches the engine.
-	authReq := authPIN
-	if s.guardOn {
-		decision, gerr := s.guard.Check(ctx, input.SenderUserID, srv.Code, txnType, input.Amount)
-		if gerr != nil {
-			return EngineRequestResult{}, gerr
-		}
-		authReq = decision.AuthMethod
-	}
-	if authReq == authTwoFA {
-		// ADR-0017: the 2fa band needs an enrolled second factor. Without one the request is
-		// refused up front (nothing is held), with an error that tells the user to enrol.
-		if s.authn == nil {
-			return EngineRequestResult{}, ErrAuthNotConfigured
-		}
-		ok, terr := s.authn.HasActiveTOTP(ctx, input.SenderUserID)
-		if terr != nil {
-			return EngineRequestResult{}, terr
-		}
-		if !ok {
-			return EngineRequestResult{}, auth.ErrTOTPNotEnrolled
-		}
-	}
-	// ADR-0016: right after a PIN reset only small PIN transactions are allowed for a while,
-	// so someone who just took over the account cannot empty it at once.
-	if needsAuth(authReq) && s.authn != nil {
-		if cerr := s.authn.CheckPINCooling(ctx, input.SenderUserID, input.Amount); cerr != nil {
-			return EngineRequestResult{}, cerr
-		}
+	authReq, err := s.requiredAuth(ctx, input, srv.Code, txnType)
+	if err != nil {
+		return EngineRequestResult{}, err
 	}
 
 	// 3. Resolve Sender & Receiver Wallets per strategy
@@ -484,6 +459,42 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 		AuthRequired:  authReq,
 		CreatedAt:     txn.CreatedAt.Time,
 	}, nil
+}
+
+// requiredAuth resolves which credential the request needs and refuses it up front when the sender
+// cannot meet it: OfferGuard limits and the auth band (G2/G3), an enrolled second factor for the
+// 2fa band (ADR-0017), and the PIN-reset cooling window (ADR-0016). Nothing is written here.
+func (s *Service) requiredAuth(ctx context.Context, input EngineRequestInput, serviceCode string, txnType store.TxnType) (string, error) {
+	authReq := authPIN
+	if s.guardOn {
+		decision, gerr := s.guard.Check(ctx, input.SenderUserID, serviceCode, txnType, input.Amount)
+		if gerr != nil {
+			return "", gerr
+		}
+		authReq = decision.AuthMethod
+	}
+	if authReq == authTwoFA {
+		// ADR-0017: the 2fa band needs an enrolled second factor. Without one the request is
+		// refused up front (nothing is held), with an error that tells the user to enrol.
+		if s.authn == nil {
+			return "", ErrAuthNotConfigured
+		}
+		ok, terr := s.authn.HasActiveTOTP(ctx, input.SenderUserID)
+		if terr != nil {
+			return "", terr
+		}
+		if !ok {
+			return "", auth.ErrTOTPNotEnrolled
+		}
+	}
+	// ADR-0016: right after a PIN reset only small PIN transactions are allowed for a while,
+	// so someone who just took over the account cannot empty it at once.
+	if needsAuth(authReq) && s.authn != nil {
+		if cerr := s.authn.CheckPINCooling(ctx, input.SenderUserID, input.Amount); cerr != nil {
+			return "", cerr
+		}
+	}
+	return authReq, nil
 }
 
 // normalizeServiceCode upper-cases and trims a requested service code; an empty one means the default service.
