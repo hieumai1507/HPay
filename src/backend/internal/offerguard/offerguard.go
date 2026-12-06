@@ -53,6 +53,14 @@ type Guard struct {
 func New(pool *pgxpool.Pool) *Guard { return NewWithQueries(store.New(pool)) }
 
 // NewWithQueries lets callers share an existing Queries handle (tests, tx reuse).
+// LockUserWindows serializes one user's limit-window checks with a transaction-scoped advisory lock
+// (BUG-0017, BUG-0021): released at commit, so the second of two racing starts sees the first one's
+// volume when it runs CheckWindows. Take it on the transaction that will insert the counted row.
+func LockUserWindows(ctx context.Context, tx pgx.Tx, userID uuid.UUID) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, userID)
+	return err
+}
+
 func NewWithQueries(q *store.Queries) *Guard {
 	code := os.Getenv("DEFAULT_OFFER_CODE")
 	if code == "" {

@@ -304,7 +304,7 @@ func (s *Service) Pay(ctx context.Context, payerID, requestID uuid.UUID, idemKey
 	// starts with a transaction lock (taken after the request row lock, released at commit, after
 	// the insert that makes this amount count), then check the per-transaction cap, the daily and
 	// monthly volume and the interval throttle. Everything runs on this transaction's connection.
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, payerID); err != nil {
+	if err := offerguard.LockUserWindows(ctx, tx, payerID); err != nil {
 		return PayResult{}, err
 	}
 	if err := offerguard.NewWithQueries(qtx).CheckWindows(ctx, payerID, "MONEY_REQUEST", store.TxnTypeP2p, req.Amount, feeAmt); err != nil {

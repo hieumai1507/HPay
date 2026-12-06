@@ -679,7 +679,7 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 		if txn.ServiceCode == "" {
 			return Result{}, ErrAuthMethodUnavailable // fail closed: a held request always has its service code
 		}
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, input.SenderUserID); err != nil {
+		if err := offerguard.LockUserWindows(ctx, tx, input.SenderUserID); err != nil {
 			return Result{}, err
 		}
 		if err := offerguard.NewWithQueries(qtx).CheckWindows(ctx, input.SenderUserID, txn.ServiceCode, txn.Type, txn.Amount, txn.Fee); err != nil {
