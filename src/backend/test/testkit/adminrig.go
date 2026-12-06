@@ -35,7 +35,13 @@ type AdminRig struct {
 func NewAdminRig(t *testing.T) *AdminRig {
 	t.Helper()
 	pool := testutil.PoolFromEnv(t)
-	addr := os.Getenv("REDIS_ADDR")
+	// TEST_REDIS_ADDR is the variable CI and the other integration tests use; REDIS_ADDR is kept for
+	// the local scripts that only set that one. Without a reachable Redis /healthz answers 503, which
+	// the contract golden would then record as a change.
+	addr := os.Getenv("TEST_REDIS_ADDR")
+	if addr == "" {
+		addr = os.Getenv("REDIS_ADDR")
+	}
 	if addr == "" {
 		addr = "localhost:6379"
 	}
