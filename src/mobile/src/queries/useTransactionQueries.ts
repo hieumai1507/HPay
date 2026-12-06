@@ -1,5 +1,4 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
 import { apiRequest } from '../api/client';
 import type { components } from '../api/schema';
@@ -157,98 +156,6 @@ export function useTransactionEngine() {
     confirmTransaction: confirmMutation.mutateAsync,
     isConfirming: confirmMutation.isPending,
     confirmError: confirmMutation.error,
-  };
-}
-
-/* --- Paginated List --- */
-export interface PaginatedResult<T> {
-  items?: T[];
-  transactions?: T[];
-  requests?: T[];
-  total?: number;
-  page?: number;
-  limit?: number;
-  total_pages?: number;
-  next_cursor?: string;
-  next_cursor_id?: string;
-}
-
-export interface UsePaginatedListOptions {
-  endpoint: string;
-  initialPageSize?: number;
-}
-
-export function usePaginatedList<T>({ endpoint, initialPageSize = 10 }: UsePaginatedListOptions) {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(initialPageSize);
-  const [search, setSearch] = useState('');
-
-  const query = useQuery({
-    queryKey: [endpoint, page, pageSize, search],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: String(pageSize),
-        ...(search ? { search } : {}),
-      });
-      return await apiRequest<PaginatedResult<T>>(`${endpoint}?${params.toString()}`);
-    },
-  });
-
-  const listItems = query.data?.items || query.data?.transactions || query.data?.requests || [];
-
-  return {
-    items: listItems,
-    total: query.data?.total ?? listItems.length,
-    totalPages: query.data?.total_pages ?? 1,
-    page,
-    setPage,
-    pageSize,
-    setPageSize,
-    search,
-    setSearch,
-    isLoading: query.isPending,
-    isRefetching: query.isRefetching,
-    refetch: query.refetch,
-    error: query.error,
-  };
-}
-
-export function useInfinitePaginatedList<T>({ endpoint, initialPageSize = 15 }: UsePaginatedListOptions) {
-  const query = useInfiniteQuery({
-    queryKey: ['infinite', endpoint],
-    initialPageParam: 1,
-    queryFn: async ({ pageParam = 1 }) => {
-      const params = new URLSearchParams({
-        page: String(pageParam),
-        limit: String(initialPageSize),
-      });
-      return await apiRequest<PaginatedResult<T>>(`${endpoint}?${params.toString()}`);
-    },
-    getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.page && lastPage.total_pages && lastPage.page < lastPage.total_pages) {
-        return lastPage.page + 1;
-      }
-      if (lastPage.next_cursor) {
-        return allPages.length + 1;
-      }
-      return undefined;
-    },
-  });
-
-  const allItems = query.data?.pages.flatMap(
-    (page) => page.items || page.transactions || page.requests || []
-  ) ?? [];
-
-  return {
-    items: allItems,
-    isLoading: query.isPending,
-    isFetchingNextPage: query.isFetchingNextPage,
-    hasNextPage: query.hasNextPage,
-    fetchNextPage: query.fetchNextPage,
-    isRefetching: query.isRefetching,
-    refetch: query.refetch,
-    error: query.error,
   };
 }
 

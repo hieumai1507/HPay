@@ -29,6 +29,19 @@ import (
 
 var ErrReceiverNotFound = errors.New("receiver not found")
 
+// defaultServiceCode is the service a request falls back to when it names none or an unknown one.
+// The string is a services.code value seeded by the migrations and part of the engine request hash:
+// it must not change.
+const defaultServiceCode = "P2P_TRANSFER"
+
+// The wallet strategies a service row can name (services.wallet_strategy), in the order planWallets
+// switches on them. The strings come from the database and must not change.
+const (
+	strategyUserToUser   = "user_to_user"
+	strategySysCashToUsr = "syscash_to_user"
+	strategyUserToVault  = "user_to_vault"
+)
+
 type Service struct {
 	pool    *pgxpool.Pool
 	q       *store.Queries
@@ -111,7 +124,7 @@ func (s *Service) TransferToUser(ctx context.Context, senderID, receiverID uuid.
 	if err != nil {
 		return Result{}, err
 	}
-	if err := s.guard.CheckAmount(ctx, senderID, "P2P_TRANSFER", amount); err != nil {
+	if err := s.guard.CheckAmount(ctx, senderID, defaultServiceCode, amount); err != nil {
 		return Result{}, err
 	}
 	_, err = s.q.GetUserStatusByID(ctx, receiverID)
@@ -311,14 +324,11 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	}
 
 	// 1. Fetch Service config dynamically from Database
-	srvCode := strings.ToUpper(strings.TrimSpace(input.ServiceCode))
-	if srvCode == "" {
-		srvCode = "P2P_TRANSFER"
-	}
+	srvCode := normalizeServiceCode(input.ServiceCode)
 	srv, err := s.q.GetServiceByCode(ctx, srvCode)
 	if err != nil {
 		// Fallback to default P2P_TRANSFER service if code not found
-		srv, err = s.q.GetServiceByCode(ctx, "P2P_TRANSFER")
+		srv, err = s.q.GetServiceByCode(ctx, defaultServiceCode)
 		if err != nil {
 			return EngineRequestResult{}, errors.New("service catalog unavailable")
 		}
@@ -332,7 +342,7 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	// strategy from the service row (G1). Flag off falls back to legacy P2P.
 	txnType := store.TxnTypeP2p
 	defName := s.defName
-	strategy := "user_to_user"
+	strategy := strategyUserToUser
 	if s.dynamicDispatch {
 		txnType = srv.LedgerTxnType
 		defName = srv.WorkflowName
@@ -341,34 +351,9 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 
 	// 2. OfferGuard: package limits + required auth method (G2/G3). Runs before
 	// any wallet work so an over-limit request never reaches the engine.
-	authReq := "pin"
-	if s.guardOn {
-		decision, gerr := s.guard.Check(ctx, input.SenderUserID, srv.Code, txnType, input.Amount)
-		if gerr != nil {
-			return EngineRequestResult{}, gerr
-		}
-		authReq = decision.AuthMethod
-	}
-	if authReq == "2fa" {
-		// ADR-0017: the 2fa band needs an enrolled second factor. Without one the request is
-		// refused up front (nothing is held), with an error that tells the user to enrol.
-		if s.authn == nil {
-			return EngineRequestResult{}, ErrAuthNotConfigured
-		}
-		ok, terr := s.authn.HasActiveTOTP(ctx, input.SenderUserID)
-		if terr != nil {
-			return EngineRequestResult{}, terr
-		}
-		if !ok {
-			return EngineRequestResult{}, auth.ErrTOTPNotEnrolled
-		}
-	}
-	// ADR-0016: right after a PIN reset only small PIN transactions are allowed for a while,
-	// so someone who just took over the account cannot empty it at once.
-	if needsAuth(authReq) && s.authn != nil {
-		if cerr := s.authn.CheckPINCooling(ctx, input.SenderUserID, input.Amount); cerr != nil {
-			return EngineRequestResult{}, cerr
-		}
+	authReq, err := s.requiredAuth(ctx, input, srv.Code, txnType)
+	if err != nil {
+		return EngineRequestResult{}, err
 	}
 
 	// 3. Resolve Sender & Receiver Wallets per strategy
@@ -476,13 +461,55 @@ func (s *Service) ExecuteEngineRequest(ctx context.Context, input EngineRequestI
 	}, nil
 }
 
+// requiredAuth resolves which credential the request needs and refuses it up front when the sender
+// cannot meet it: OfferGuard limits and the auth band (G2/G3), an enrolled second factor for the
+// 2fa band (ADR-0017), and the PIN-reset cooling window (ADR-0016). Nothing is written here.
+func (s *Service) requiredAuth(ctx context.Context, input EngineRequestInput, serviceCode string, txnType store.TxnType) (string, error) {
+	authReq := authPIN
+	if s.guardOn {
+		decision, gerr := s.guard.Check(ctx, input.SenderUserID, serviceCode, txnType, input.Amount)
+		if gerr != nil {
+			return "", gerr
+		}
+		authReq = decision.AuthMethod
+	}
+	if authReq == authTwoFA {
+		// ADR-0017: the 2fa band needs an enrolled second factor. Without one the request is
+		// refused up front (nothing is held), with an error that tells the user to enrol.
+		if s.authn == nil {
+			return "", ErrAuthNotConfigured
+		}
+		ok, terr := s.authn.HasActiveTOTP(ctx, input.SenderUserID)
+		if terr != nil {
+			return "", terr
+		}
+		if !ok {
+			return "", auth.ErrTOTPNotEnrolled
+		}
+	}
+	// ADR-0016: right after a PIN reset only small PIN transactions are allowed for a while,
+	// so someone who just took over the account cannot empty it at once.
+	if needsAuth(authReq) && s.authn != nil {
+		if cerr := s.authn.CheckPINCooling(ctx, input.SenderUserID, input.Amount); cerr != nil {
+			return "", cerr
+		}
+	}
+	return authReq, nil
+}
+
+// normalizeServiceCode upper-cases and trims a requested service code; an empty one means the default service.
+func normalizeServiceCode(code string) string {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if code == "" {
+		return defaultServiceCode
+	}
+	return code
+}
+
 // engineRequestHash binds an Idempotency-Key to the fields that define an engine
 // operation. json.Marshal sorts map keys, so extra_params is canonical.
 func engineRequestHash(in EngineRequestInput) string {
-	svc := strings.ToUpper(strings.TrimSpace(in.ServiceCode))
-	if svc == "" {
-		svc = "P2P_TRANSFER"
-	}
+	svc := normalizeServiceCode(in.ServiceCode)
 	receiverID := ""
 	if in.ReceiverID != nil {
 		receiverID = in.ReceiverID.String()
@@ -504,7 +531,7 @@ type enginePlan struct {
 // and user_to_vault (savings) are wired; org_to_user is still deferred.
 func (s *Service) planWallets(ctx context.Context, strategy string, input EngineRequestInput) (enginePlan, error) {
 	switch strategy {
-	case "user_to_vault": // VAULT_SAVINGS: main <-> one of the caller's vaults
+	case strategyUserToVault: // VAULT_SAVINGS: main <-> one of the caller's vaults
 		// Both wallets belong to the caller, so the only thing that can be
 		// abused here is the vault id — resolved owner-scoped below.
 		rawID, _ := input.ExtraParams["vault_id"].(string)
@@ -537,7 +564,7 @@ func (s *Service) planWallets(ctx context.Context, strategy string, input Engine
 			return enginePlan{}, vault.ErrDirectionInvalid
 		}
 
-	case "syscash_to_user": // TOPUP_BANK: SYSTEM_CASH_IN -> user's own wallet
+	case strategySysCashToUsr: // TOPUP_BANK: SYSTEM_CASH_IN -> user's own wallet
 		sys, err := s.q.GetSystemWallet(ctx, pgtype.Text{String: "SYSTEM_CASH_IN", Valid: true})
 		if err != nil {
 			return enginePlan{}, wallet.ErrWalletNotFound
@@ -548,7 +575,7 @@ func (s *Service) planWallets(ctx context.Context, strategy string, input Engine
 		}
 		return enginePlan{senderWalletID: sys.ID, receiverWalletID: usr.ID, checkBalance: false}, nil
 
-	case "user_to_user": // P2P_TRANSFER / MONEY_REQUEST: user -> user
+	case strategyUserToUser: // P2P_TRANSFER / MONEY_REQUEST: user -> user
 		var receiverID uuid.UUID
 		if input.ReceiverID != nil {
 			receiverID = *input.ReceiverID
@@ -601,26 +628,9 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 	// pooled connection inside a transaction: with N parallel confirms and a pool of N
 	// connections every one of them would wait for a second connection and none would ever
 	// get it (a deadlock seen on a 2-CPU CI runner). A failed attempt persists either way.
-	pre, err := s.q.GetOwnedTransactionForUpdateless(ctx, store.GetOwnedTransactionForUpdatelessParams{
-		ID: input.TransactionID, InitiatedBy: input.SenderUserID,
-	})
+	preStatus, err := s.verifyHeldCredential(ctx, input)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return Result{}, ErrTxnNotFound
-		}
 		return Result{}, err
-	}
-	if pre.Status == store.TxnStatusAwaitingAuth {
-		if time.Since(pre.CreatedAt.Time) > AwaitingAuthTTL {
-			return Result{}, ErrAuthExpired
-		}
-		method := string(pre.AuthMethod.AuthMethodEnum)
-		if !pre.AuthMethod.Valid || !needsAuth(method) {
-			return Result{}, ErrAuthMethodUnavailable
-		}
-		if err := s.confirmCredential(ctx, input.SenderUserID, pre.ID, method, input.PIN, input.OTP, input.TOTP); err != nil {
-			return Result{}, err
-		}
 	}
 
 	// Step 2, one short transaction: take the row lock, re-check the state under it, and start
@@ -652,7 +662,7 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 		}
 		return res, nil // already started (or finished): report the state, start nothing
 	}
-	if pre.Status != store.TxnStatusAwaitingAuth {
+	if preStatus != store.TxnStatusAwaitingAuth {
 		// The first read saw a started transaction, so no credential was checked; it has
 		// since gone back to awaiting_auth, which cannot happen. Fail closed rather than start.
 		return Result{}, ErrAuthMethodUnavailable
@@ -669,7 +679,7 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 		if txn.ServiceCode == "" {
 			return Result{}, ErrAuthMethodUnavailable // fail closed: a held request always has its service code
 		}
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, input.SenderUserID); err != nil {
+		if err := offerguard.LockUserWindows(ctx, tx, input.SenderUserID); err != nil {
 			return Result{}, err
 		}
 		if err := offerguard.NewWithQueries(qtx).CheckWindows(ctx, input.SenderUserID, txn.ServiceCode, txn.Type, txn.Amount, txn.Fee); err != nil {
@@ -697,6 +707,36 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 	res.Status = string(store.TxnStatusProcessing)
 	return res, nil
 }
+
+// verifyHeldCredential is step 1 of ExecuteEngineConfirm, run with no transaction held: it reads the
+// owned request without a lock and, when it is still awaiting_auth, checks it has not expired and
+// verifies the credential its auth method needs. It returns the status it saw so the locked re-read
+// can tell whether a credential was checked at all.
+func (s *Service) verifyHeldCredential(ctx context.Context, input EngineConfirmInput) (store.TxnStatus, error) {
+	pre, err := s.q.GetOwnedTransactionForUpdateless(ctx, store.GetOwnedTransactionForUpdatelessParams{
+		ID: input.TransactionID, InitiatedBy: input.SenderUserID,
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", ErrTxnNotFound
+		}
+		return "", err
+	}
+	if pre.Status == store.TxnStatusAwaitingAuth {
+		if time.Since(pre.CreatedAt.Time) > AwaitingAuthTTL {
+			return "", ErrAuthExpired
+		}
+		method := string(pre.AuthMethod.AuthMethodEnum)
+		if !pre.AuthMethod.Valid || !needsAuth(method) {
+			return "", ErrAuthMethodUnavailable
+		}
+		if err := s.confirmCredential(ctx, input.SenderUserID, pre.ID, method, input.PIN, input.OTP, input.TOTP); err != nil {
+			return "", err
+		}
+	}
+	return pre.Status, nil
+}
+
 func (s *Service) ExecuteEngineVerify(ctx context.Context, txnID, senderID uuid.UUID, code string) (Result, error) {
 	return s.ExecuteEngineConfirm(ctx, EngineConfirmInput{
 		TransactionID: txnID,

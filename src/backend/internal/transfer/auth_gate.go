@@ -38,6 +38,15 @@ var (
 // AwaitingAuthTTL is how long an unconfirmed request is kept.
 const AwaitingAuthTTL = 10 * time.Minute
 
+// The authentication methods a transaction can require. The strings are stored in
+// transactions.auth_method (auth_method_enum), in offer_auth_matrix and in API responses:
+// they must not change.
+const (
+	authPIN   = "pin"
+	authOTP   = "otp"
+	authTwoFA = "2fa"
+)
+
 // Authenticator verifies the second factor for a signed-in user. auth.Service
 // implements it; transfer never compares credentials itself.
 type Authenticator interface {
@@ -69,7 +78,9 @@ func otpPurpose(txnID uuid.UUID) string {
 }
 
 // needsAuth reports whether a method requires holding the transaction.
-func needsAuth(method string) bool { return method == "pin" || method == "otp" || method == "2fa" }
+func needsAuth(method string) bool {
+	return method == authPIN || method == authOTP || method == authTwoFA
+}
 
 // confirmCredential verifies the credential for the method recorded on the
 // transaction at request time (transactions.auth_method), not a recomputed one,
@@ -79,9 +90,9 @@ func (s *Service) confirmCredential(ctx context.Context, userID, txnID uuid.UUID
 		return ErrAuthNotConfigured
 	}
 	switch method {
-	case "pin":
+	case authPIN:
 		return s.authn.VerifyPIN(ctx, userID, pin)
-	case "otp":
+	case authOTP:
 		// An OTP-band transaction needs BOTH the PIN and the OTP bound to this transaction.
 		if err := s.authn.VerifyPIN(ctx, userID, pin); err != nil {
 			return err
@@ -90,7 +101,7 @@ func (s *Service) confirmCredential(ctx context.Context, userID, txnID uuid.UUID
 			return ErrCredentialRequired
 		}
 		return s.authn.VerifyOTP(ctx, userID, otpPurpose(txnID), otp)
-	case "2fa":
+	case authTwoFA:
 		// The 2fa band needs the PIN AND the second factor (ADR-0017). The factor is checked
 		// through the Authenticator, so a biometric factor can be added without changing this flow.
 		if err := s.authn.VerifyPIN(ctx, userID, pin); err != nil {

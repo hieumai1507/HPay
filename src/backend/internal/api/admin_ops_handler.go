@@ -49,10 +49,7 @@ func toFraudFlagResponse(items []fraud.FlagItem) []fraudFlagResponse {
 }
 
 func (h *AdminHandler) FraudFlags(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	st := query.Status
 	if st == "" {
 		st = c.Query("status")
@@ -116,10 +113,7 @@ func (h *AdminHandler) CreateReversal(c *gin.Context) {
 }
 
 func (h *AdminHandler) AdminApprovals(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	st := query.Status
 	if st == "" {
 		st = c.Query("status")
@@ -199,10 +193,7 @@ func (h *AdminHandler) ReconRun(c *gin.Context) {
 }
 
 func (h *AdminHandler) ReconGet(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	day, err := time.Parse("2006-01-02", c.Param("date"))
 	if err != nil {
 		respondValidation(c, "date must be YYYY-MM-DD")
@@ -241,10 +232,7 @@ func (h *AdminHandler) ReconGet(c *gin.Context) {
 // --- Service Catalog & Offer Factory -----------------------------------------
 
 func (h *AdminHandler) ListServices(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	services, total, err := h.productSvc.ListServices(c.Request.Context(), query.ToFilter())
 	if err != nil {
 		respondErr(c, err)
@@ -297,10 +285,7 @@ func (h *AdminHandler) UpdateServiceStatus(c *gin.Context) {
 }
 
 func (h *AdminHandler) ListOffers(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	offers, total, err := h.productSvc.ListOffers(c.Request.Context(), query.ToFilter())
 	if err != nil {
 		respondErr(c, err)
@@ -338,10 +323,7 @@ func (h *AdminHandler) GetOffer(c *gin.Context) {
 // belong to (bug: hpay-admin's OrgsPage was calling /v1/org and getting
 // logged out on the audience mismatch).
 func (h *AdminHandler) ListOrgs(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	rows, total, err := h.productSvc.ListOrganizations(c.Request.Context(), query.ToFilter())
 	if err != nil {
 		respondErr(c, err)
@@ -416,10 +398,7 @@ var workflowStatusAliases = map[string]string{
 }
 
 func (h *AdminHandler) ListWorkflows(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	status := c.Query("status")
 	if status == "all" {
 		status = ""
@@ -485,10 +464,7 @@ func nonNilAuditLogs(logs []store.AuditLog) []store.AuditLog {
 }
 
 func (h *AdminHandler) ListAuditLogs(c *gin.Context) {
-	var query AdminPaginationQuery
-	if err := c.ShouldBindQuery(&query); err != nil {
-		query.Normalize()
-	}
+	query := bindPageQuery(c)
 	logs, total, err := h.productSvc.ListAuditLogs(c.Request.Context(), query.ToFilter())
 	if err != nil {
 		respondErr(c, err)

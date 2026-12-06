@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useApprovalDetailByRefCode, useCancelApproval, type ApprovalDetail } from '@/src/queries';
 import { formatAmountUSD } from '@/src/lib/money';
+import { formatDateTime } from '@/src/lib/datetime';
 import { describeError } from '@/src/lib/errors';
 
 type DotState = 'done' | 'active' | 'wait' | 'rejected';
@@ -33,7 +34,7 @@ export function buildTimeline(d: ApprovalDetail): TimelineStep[] {
   const steps: TimelineStep[] = [
     {
       title: 'You created the order',
-      sub: new Date(d.created_at).toLocaleString('en-GB'),
+      sub: formatDateTime(d.created_at),
       dot: 'done',
     },
   ];
@@ -42,14 +43,14 @@ export function buildTimeline(d: ApprovalDetail): TimelineStep[] {
     if (sig.action === 'reject') {
       steps.push({
         title: `Level ${sig.level} — ${sig.checker_name} rejected`,
-        sub: `${new Date(sig.acted_at).toLocaleString('en-GB')} · OTP ✓`,
+        sub: `${formatDateTime(sig.acted_at)} · OTP ✓`,
         dot: 'rejected',
       });
       return steps;
     }
     steps.push({
       title: `Level ${sig.level} — ${sig.checker_name} approved`,
-      sub: `${new Date(sig.acted_at).toLocaleString('en-GB')} · OTP ✓`,
+      sub: `${formatDateTime(sig.acted_at)} · OTP ✓`,
       dot: 'done',
     });
   }

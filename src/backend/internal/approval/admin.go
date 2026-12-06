@@ -2,14 +2,11 @@ package approval
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	"github.com/hieumai1507/hpay-backend/internal/listing"
@@ -89,34 +86,10 @@ func (s *Service) AdminDecide(ctx context.Context, adminID, requestID uuid.UUID,
 		return DecideResult{}, ErrSelfApproval
 	}
 
-	action := store.ApprovalDecisionReject
-	if approve {
-		action = store.ApprovalDecisionApprove
-	}
-	if _, err := q.InsertApprovalAction(ctx, store.InsertApprovalActionParams{
-		RequestID: req.ID, CheckerID: adminID, Level: req.CurrentLevel, Action: action,
-	}); err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return DecideResult{}, ErrAlreadyActed
-		}
-		return DecideResult{}, err
-	}
-
-	actions, err := q.ListApprovalActions(ctx, req.ID)
+	d, err := recordAndEvaluate(ctx, q, req.ID, req.CurrentLevel, req.PolicySnapshot, adminID, approve)
 	if err != nil {
 		return DecideResult{}, err
 	}
-	views := make([]ActionView, 0, len(actions))
-	for _, a := range actions {
-		views = append(views, ActionView{Level: int(a.Level), Approve: a.Action == store.ApprovalDecisionApprove})
-	}
-	var snap PolicySnapshot
-	if err := json.Unmarshal(req.PolicySnapshot, &snap); err != nil {
-		return DecideResult{}, fmt.Errorf("policy snapshot corrupt: %w", err)
-	}
-
-	d := Evaluate(snap, views)
 	res := DecideResult{Status: string(d.Status), CurrentLevel: d.CurrentLevel}
 	switch d.Status {
 	case DecisionPending:

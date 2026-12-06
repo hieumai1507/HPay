@@ -7,6 +7,11 @@ export interface UseTableQueryStateOptions {
   initialSortDesc?: boolean;
 }
 
+/** Page count for a server-paged table: always at least one page, even when the list is empty. */
+export function pageCountFor(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
 export function useTableQueryState(options?: UseTableQueryStateOptions) {
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,

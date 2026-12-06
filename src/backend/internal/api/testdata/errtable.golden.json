@@ -1,0 +1,794 @@
+[
+  {
+    "index": 0,
+    "sentinel": "phone already registered",
+    "code": "ERR_PHONE_TAKEN",
+    "message": "phone already registered",
+    "status": 409,
+    "resolved_as": "409 ERR_PHONE_TAKEN"
+  },
+  {
+    "index": 1,
+    "sentinel": "PIN must be 6 digits and not all the same digit or a sequence",
+    "code": "ERR_PIN_WEAK",
+    "message": "PIN must be 6 digits and not all the same digit or a sequence",
+    "status": 400,
+    "resolved_as": "400 ERR_PIN_WEAK"
+  },
+  {
+    "index": 2,
+    "sentinel": "no PIN set; set a PIN first",
+    "code": "ERR_PIN_NOT_SET",
+    "message": "set a PIN first",
+    "status": 403,
+    "resolved_as": "403 ERR_PIN_NOT_SET"
+  },
+  {
+    "index": 3,
+    "sentinel": "PIN incorrect",
+    "code": "ERR_PIN_INCORRECT",
+    "message": "PIN incorrect",
+    "status": 403,
+    "resolved_as": "403 ERR_PIN_INCORRECT"
+  },
+  {
+    "index": 4,
+    "sentinel": "PIN locked after too many failed attempts; try again later",
+    "code": "ERR_PIN_LOCKED",
+    "message": "PIN locked after too many failed attempts; try again later",
+    "status": 429,
+    "resolved_as": "429 ERR_PIN_LOCKED"
+  },
+  {
+    "index": 5,
+    "sentinel": "transaction not found",
+    "code": "ERR_TXN_NOT_FOUND",
+    "message": "transaction not found",
+    "status": 404,
+    "resolved_as": "404 ERR_TXN_NOT_FOUND"
+  },
+  {
+    "index": 6,
+    "sentinel": "the required authentication method is not available yet",
+    "code": "ERR_AUTH_METHOD_UNAVAILABLE",
+    "message": "the required authentication method is not available yet",
+    "status": 422,
+    "resolved_as": "422 ERR_AUTH_METHOD_UNAVAILABLE"
+  },
+  {
+    "index": 7,
+    "sentinel": "the request expired before it was confirmed; start again",
+    "code": "ERR_AUTH_EXPIRED",
+    "message": "the request expired before it was confirmed; start again",
+    "status": 410,
+    "resolved_as": "410 ERR_AUTH_EXPIRED"
+  },
+  {
+    "index": 8,
+    "sentinel": "a credential is required to confirm this transaction",
+    "code": "ERR_CREDENTIAL_REQUIRED",
+    "message": "a credential is required to confirm this transaction",
+    "status": 400,
+    "resolved_as": "400 ERR_CREDENTIAL_REQUIRED"
+  },
+  {
+    "index": 9,
+    "sentinel": "transaction is not waiting for authentication",
+    "code": "ERR_ALREADY_CONFIRMED",
+    "message": "transaction is not waiting for authentication",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_CONFIRMED"
+  },
+  {
+    "index": 10,
+    "sentinel": "transaction authentication is not configured",
+    "code": "ERR_AUTH_NOT_CONFIGURED",
+    "message": "transaction authentication is not configured",
+    "status": 503,
+    "resolved_as": "503 ERR_AUTH_NOT_CONFIGURED"
+  },
+  {
+    "index": 11,
+    "sentinel": "invalid credentials",
+    "code": "ERR_INVALID_CREDENTIALS",
+    "message": "invalid phone or password",
+    "status": 401,
+    "resolved_as": "401 ERR_INVALID_CREDENTIALS"
+  },
+  {
+    "index": 12,
+    "sentinel": "too many failed logins; try again later",
+    "code": "ERR_LOGIN_LOCKED",
+    "message": "too many failed logins; try again later",
+    "status": 429,
+    "resolved_as": "429 ERR_LOGIN_LOCKED"
+  },
+  {
+    "index": 13,
+    "sentinel": "account locked",
+    "code": "ERR_ACCOUNT_LOCKED",
+    "message": "account is locked",
+    "status": 403,
+    "resolved_as": "403 ERR_ACCOUNT_LOCKED"
+  },
+  {
+    "index": 14,
+    "sentinel": "refresh token reused",
+    "code": "ERR_TOKEN_REUSED",
+    "message": "refresh token reused; all sessions revoked",
+    "status": 401,
+    "resolved_as": "401 ERR_TOKEN_REUSED"
+  },
+  {
+    "index": 15,
+    "sentinel": "token expired",
+    "code": "ERR_TOKEN_EXPIRED",
+    "message": "token expired",
+    "status": 401,
+    "resolved_as": "401 ERR_TOKEN_EXPIRED"
+  },
+  {
+    "index": 16,
+    "sentinel": "token invalid",
+    "code": "ERR_INVALID_TOKEN",
+    "message": "token invalid",
+    "status": 401,
+    "resolved_as": "401 ERR_INVALID_TOKEN"
+  },
+  {
+    "index": 17,
+    "sentinel": "no authenticator is set up; enrol one first",
+    "code": "ERR_TOTP_NOT_ENROLLED",
+    "message": "set up an authenticator app first",
+    "status": 403,
+    "resolved_as": "403 ERR_TOTP_NOT_ENROLLED"
+  },
+  {
+    "index": 18,
+    "sentinel": "authenticator code is not valid",
+    "code": "ERR_TOTP_INVALID",
+    "message": "authenticator code is not valid",
+    "status": 400,
+    "resolved_as": "400 ERR_TOTP_INVALID"
+  },
+  {
+    "index": 19,
+    "sentinel": "too many wrong authenticator codes; try again later",
+    "code": "ERR_TOTP_LOCKED",
+    "message": "too many wrong authenticator codes; try again later",
+    "status": 429,
+    "resolved_as": "429 ERR_TOTP_LOCKED"
+  },
+  {
+    "index": 20,
+    "sentinel": "an authenticator is already active; ask support to remove it first",
+    "code": "ERR_TOTP_ALREADY_ENABLED",
+    "message": "an authenticator is already active",
+    "status": 409,
+    "resolved_as": "409 ERR_TOTP_ALREADY_ENABLED"
+  },
+  {
+    "index": 21,
+    "sentinel": "authenticator encryption key is not configured",
+    "code": "ERR_AUTH_NOT_CONFIGURED",
+    "message": "transaction authentication is not configured",
+    "status": 503,
+    "resolved_as": "503 ERR_AUTH_NOT_CONFIGURED"
+  },
+  {
+    "index": 22,
+    "sentinel": "too many PIN reset requests; try again later",
+    "code": "ERR_PIN_RESET_RATE_LIMITED",
+    "message": "too many PIN reset requests; try again later",
+    "status": 429,
+    "resolved_as": "429 ERR_PIN_RESET_RATE_LIMITED"
+  },
+  {
+    "index": 23,
+    "sentinel": "transaction above the limit that applies right after a PIN reset",
+    "code": "ERR_PIN_COOLING",
+    "message": "transaction above the limit that applies right after a PIN reset",
+    "status": 403,
+    "resolved_as": "403 ERR_PIN_COOLING"
+  },
+  {
+    "index": 24,
+    "sentinel": "a reason is required",
+    "code": "ERR_VALIDATION",
+    "message": "a reason is required",
+    "status": 400,
+    "resolved_as": "400 ERR_VALIDATION"
+  },
+  {
+    "index": 25,
+    "sentinel": "code delivery is not configured",
+    "code": "ERR_OTP_DELIVERY_UNAVAILABLE",
+    "message": "code delivery is not available",
+    "status": 503,
+    "resolved_as": "503 ERR_OTP_DELIVERY_UNAVAILABLE"
+  },
+  {
+    "index": 26,
+    "sentinel": "otp requested too soon",
+    "code": "ERR_OTP_COOLDOWN",
+    "message": "otp requested too soon",
+    "status": 429,
+    "resolved_as": "429 ERR_OTP_COOLDOWN"
+  },
+  {
+    "index": 27,
+    "sentinel": "otp expired",
+    "code": "ERR_OTP_EXPIRED",
+    "message": "otp expired or not found",
+    "status": 400,
+    "resolved_as": "400 ERR_OTP_EXPIRED"
+  },
+  {
+    "index": 28,
+    "sentinel": "otp max attempts reached",
+    "code": "ERR_OTP_MAX_ATTEMPTS",
+    "message": "otp attempts exhausted",
+    "status": 400,
+    "resolved_as": "400 ERR_OTP_MAX_ATTEMPTS"
+  },
+  {
+    "index": 29,
+    "sentinel": "otp mismatch",
+    "code": "ERR_OTP_INVALID",
+    "message": "otp code invalid",
+    "status": 400,
+    "resolved_as": "400 ERR_OTP_INVALID"
+  },
+  {
+    "index": 30,
+    "sentinel": "amount must be positive",
+    "code": "ERR_AMOUNT_INVALID",
+    "message": "amount must be positive",
+    "status": 400,
+    "resolved_as": "400 ERR_AMOUNT_INVALID"
+  },
+  {
+    "index": 31,
+    "sentinel": "amount exceeds kyc tier limit",
+    "code": "ERR_LIMIT_EXCEEDED",
+    "message": "amount exceeds your kyc tier limit",
+    "status": 400,
+    "resolved_as": "400 ERR_LIMIT_EXCEEDED"
+  },
+  {
+    "index": 32,
+    "sentinel": "wallet not found",
+    "code": "ERR_WALLET_NOT_FOUND",
+    "message": "wallet not found",
+    "status": 404,
+    "resolved_as": "404 ERR_WALLET_NOT_FOUND"
+  },
+  {
+    "index": 33,
+    "sentinel": "transaction not found",
+    "code": "ERR_TXN_NOT_FOUND",
+    "message": "transaction not found",
+    "status": 404,
+    "resolved_as": "404 ERR_TXN_NOT_FOUND"
+  },
+  {
+    "index": 34,
+    "sentinel": "idempotency key already used with a different request",
+    "code": "ERR_IDEMPOTENCY_KEY_REUSED",
+    "message": "Idempotency-Key was already used with a different request",
+    "status": 409,
+    "resolved_as": "409 ERR_IDEMPOTENCY_KEY_REUSED"
+  },
+  {
+    "index": 35,
+    "sentinel": "idempotency key required",
+    "code": "ERR_IDEMPOTENCY_KEY_REQUIRED",
+    "message": "Idempotency-Key header (\u003c=64 chars) is required",
+    "status": 400,
+    "resolved_as": "400 ERR_IDEMPOTENCY_KEY_REQUIRED"
+  },
+  {
+    "index": 36,
+    "sentinel": "receiver not found",
+    "code": "ERR_RECEIVER_NOT_FOUND",
+    "message": "receiver not found",
+    "status": 404,
+    "resolved_as": "404 ERR_RECEIVER_NOT_FOUND"
+  },
+  {
+    "index": 37,
+    "sentinel": "vault not found",
+    "code": "ERR_VAULT_NOT_FOUND",
+    "message": "vault not found",
+    "status": 404,
+    "resolved_as": "404 ERR_VAULT_NOT_FOUND"
+  },
+  {
+    "index": 38,
+    "sentinel": "vault label already used",
+    "code": "ERR_VAULT_LABEL_TAKEN",
+    "message": "you already have a vault with this name",
+    "status": 409,
+    "resolved_as": "409 ERR_VAULT_LABEL_TAKEN"
+  },
+  {
+    "index": 39,
+    "sentinel": "vault label is required",
+    "code": "ERR_VALIDATION",
+    "message": "vault name is required",
+    "status": 400,
+    "resolved_as": "400 ERR_VALIDATION"
+  },
+  {
+    "index": 40,
+    "sentinel": "direction must be deposit or withdraw",
+    "code": "ERR_VAULT_DIRECTION_INVALID",
+    "message": "direction must be deposit or withdraw",
+    "status": 400,
+    "resolved_as": "400 ERR_VAULT_DIRECTION_INVALID"
+  },
+  {
+    "index": 41,
+    "sentinel": "service is not part of your plan",
+    "code": "ERR_SERVICE_NOT_IN_OFFER",
+    "message": "service not available in your offer",
+    "status": 403,
+    "resolved_as": "403 ERR_SERVICE_NOT_IN_OFFER"
+  },
+  {
+    "index": 42,
+    "sentinel": "offer is inactive",
+    "code": "ERR_OFFER_INACTIVE",
+    "message": "your offer is not active",
+    "status": 403,
+    "resolved_as": "403 ERR_OFFER_INACTIVE"
+  },
+  {
+    "index": 43,
+    "sentinel": "service is turned off in your plan",
+    "code": "ERR_SERVICE_DISABLED",
+    "message": "service disabled for your offer",
+    "status": 403,
+    "resolved_as": "403 ERR_SERVICE_DISABLED"
+  },
+  {
+    "index": 44,
+    "sentinel": "amount is below the service minimum",
+    "code": "ERR_AMOUNT_BELOW_MIN",
+    "message": "amount below service minimum",
+    "status": 400,
+    "resolved_as": "400 ERR_AMOUNT_BELOW_MIN"
+  },
+  {
+    "index": 45,
+    "sentinel": "amount exceeds the per-transaction limit",
+    "code": "ERR_LIMIT_PER_TXN",
+    "message": "amount exceeds per-transaction limit",
+    "status": 400,
+    "resolved_as": "400 ERR_LIMIT_PER_TXN"
+  },
+  {
+    "index": 46,
+    "sentinel": "daily limit exceeded",
+    "code": "ERR_LIMIT_DAILY",
+    "message": "daily limit exceeded",
+    "status": 400,
+    "resolved_as": "400 ERR_LIMIT_DAILY"
+  },
+  {
+    "index": 47,
+    "sentinel": "monthly limit exceeded",
+    "code": "ERR_LIMIT_MONTHLY",
+    "message": "monthly limit exceeded",
+    "status": 400,
+    "resolved_as": "400 ERR_LIMIT_MONTHLY"
+  },
+  {
+    "index": 48,
+    "sentinel": "transactions too frequent, please try again shortly",
+    "code": "ERR_TOO_FREQUENT",
+    "message": "transactions too frequent; try again shortly",
+    "status": 429,
+    "resolved_as": "429 ERR_TOO_FREQUENT"
+  },
+  {
+    "index": 49,
+    "sentinel": "insufficient balance",
+    "code": "ERR_INSUFFICIENT_BALANCE",
+    "message": "insufficient balance",
+    "status": 400,
+    "resolved_as": "400 ERR_INSUFFICIENT_BALANCE"
+  },
+  {
+    "index": 50,
+    "sentinel": "debit and credit on the same wallet only",
+    "code": "ERR_SELF_TRANSFER",
+    "message": "cannot transfer to the same wallet",
+    "status": 400,
+    "resolved_as": "400 ERR_SELF_TRANSFER"
+  },
+  {
+    "index": 51,
+    "sentinel": "not a member of this organization",
+    "code": "ERR_NOT_ORG_MEMBER",
+    "message": "not a member of this organization",
+    "status": 403,
+    "resolved_as": "403 ERR_NOT_ORG_MEMBER"
+  },
+  {
+    "index": 52,
+    "sentinel": "member role does not allow this action",
+    "code": "ERR_FORBIDDEN_ROLE",
+    "message": "your org role does not allow this action",
+    "status": 403,
+    "resolved_as": "403 ERR_FORBIDDEN_ROLE"
+  },
+  {
+    "index": 53,
+    "sentinel": "user is already a member",
+    "code": "ERR_MEMBER_EXISTS",
+    "message": "user is already a member of this organization",
+    "status": 409,
+    "resolved_as": "409 ERR_MEMBER_EXISTS"
+  },
+  {
+    "index": 54,
+    "sentinel": "user not found",
+    "code": "ERR_USER_NOT_FOUND",
+    "message": "user not found",
+    "status": 404,
+    "resolved_as": "404 ERR_USER_NOT_FOUND"
+  },
+  {
+    "index": 55,
+    "sentinel": "organization not found",
+    "code": "ERR_ORG_NOT_FOUND",
+    "message": "organization not found",
+    "status": 404,
+    "resolved_as": "404 ERR_ORG_NOT_FOUND"
+  },
+  {
+    "index": 56,
+    "sentinel": "organization is not active",
+    "code": "ERR_ORG_INACTIVE",
+    "message": "organization is not active",
+    "status": 403,
+    "resolved_as": "403 ERR_ORG_INACTIVE"
+  },
+  {
+    "index": 57,
+    "sentinel": "receiver not found",
+    "code": "ERR_RECEIVER_NOT_FOUND",
+    "message": "receiver not found",
+    "status": 404,
+    "resolved_as": "404 ERR_RECEIVER_NOT_FOUND"
+  },
+  {
+    "index": 58,
+    "sentinel": "invalid role or checker level",
+    "code": "ERR_VALIDATION",
+    "message": "invalid role or checker level",
+    "status": 400,
+    "resolved_as": "400 ERR_VALIDATION"
+  },
+  {
+    "index": 59,
+    "sentinel": "policy was changed concurrently — reload and try again",
+    "code": "ERR_POLICY_VERSION_CONFLICT",
+    "message": "policy was changed concurrently — reload and try again",
+    "status": 409,
+    "resolved_as": "409 ERR_POLICY_VERSION_CONFLICT"
+  },
+  {
+    "index": 60,
+    "sentinel": "invalid policy tiers",
+    "code": "ERR_INVALID_POLICY",
+    "message": "invalid policy definition",
+    "status": 400,
+    "resolved_as": "400 ERR_INVALID_POLICY"
+  },
+  {
+    "index": 61,
+    "sentinel": "no active approval policy matches this amount",
+    "code": "ERR_NO_POLICY",
+    "message": "no active approval policy matches this amount",
+    "status": 400,
+    "resolved_as": "400 ERR_NO_POLICY"
+  },
+  {
+    "index": 62,
+    "sentinel": "approval request not found",
+    "code": "ERR_APPROVAL_NOT_FOUND",
+    "message": "approval request not found",
+    "status": 404,
+    "resolved_as": "404 ERR_APPROVAL_NOT_FOUND"
+  },
+  {
+    "index": 63,
+    "sentinel": "approval request already finalized",
+    "code": "ERR_ALREADY_FINALIZED",
+    "message": "approval request already finalized",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_FINALIZED"
+  },
+  {
+    "index": 64,
+    "sentinel": "checker already acted on this request",
+    "code": "ERR_ALREADY_ACTED",
+    "message": "you already acted on this request",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_ACTED"
+  },
+  {
+    "index": 65,
+    "sentinel": "checker level does not match current tier",
+    "code": "ERR_WRONG_LEVEL",
+    "message": "your checker level does not match the current tier",
+    "status": 403,
+    "resolved_as": "403 ERR_WRONG_LEVEL"
+  },
+  {
+    "index": 66,
+    "sentinel": "member is not a checker",
+    "code": "ERR_FORBIDDEN_ROLE",
+    "message": "your org role does not allow this action",
+    "status": 403,
+    "resolved_as": "403 ERR_FORBIDDEN_ROLE"
+  },
+  {
+    "index": 67,
+    "sentinel": "approval request expired",
+    "code": "ERR_APPROVAL_EXPIRED",
+    "message": "approval request expired",
+    "status": 410,
+    "resolved_as": "410 ERR_APPROVAL_EXPIRED"
+  },
+  {
+    "index": 68,
+    "sentinel": "cannot request money from yourself",
+    "code": "ERR_SELF_REQUEST",
+    "message": "cannot request money from yourself",
+    "status": 400,
+    "resolved_as": "400 ERR_SELF_REQUEST"
+  },
+  {
+    "index": 69,
+    "sentinel": "payer not found",
+    "code": "ERR_RECEIVER_NOT_FOUND",
+    "message": "payer not found",
+    "status": 404,
+    "resolved_as": "404 ERR_RECEIVER_NOT_FOUND"
+  },
+  {
+    "index": 70,
+    "sentinel": "money request not found",
+    "code": "ERR_REQUEST_NOT_FOUND",
+    "message": "money request not found",
+    "status": 404,
+    "resolved_as": "404 ERR_REQUEST_NOT_FOUND"
+  },
+  {
+    "index": 71,
+    "sentinel": "money request is not payable",
+    "code": "ERR_REQUEST_NOT_PAYABLE",
+    "message": "money request is not payable",
+    "status": 409,
+    "resolved_as": "409 ERR_REQUEST_NOT_PAYABLE"
+  },
+  {
+    "index": 72,
+    "sentinel": "money request expired",
+    "code": "ERR_REQUEST_EXPIRED",
+    "message": "money request expired",
+    "status": 410,
+    "resolved_as": "410 ERR_REQUEST_EXPIRED"
+  },
+  {
+    "index": 73,
+    "sentinel": "not allowed to act on this money request",
+    "code": "ERR_FORBIDDEN",
+    "message": "not allowed to act on this money request",
+    "status": 403,
+    "resolved_as": "403 ERR_FORBIDDEN"
+  },
+  {
+    "index": 74,
+    "sentinel": "invalid split",
+    "code": "ERR_VALIDATION",
+    "message": "invalid split amounts",
+    "status": 400,
+    "resolved_as": "400 ERR_VALIDATION"
+  },
+  {
+    "index": 75,
+    "sentinel": "money request reminded too soon",
+    "code": "ERR_REMIND_TOO_SOON",
+    "message": "money request reminded too soon",
+    "status": 429,
+    "resolved_as": "429 ERR_REMIND_TOO_SOON"
+  },
+  {
+    "index": 76,
+    "sentinel": "kyc already pending review",
+    "code": "ERR_KYC_ALREADY_PENDING",
+    "message": "a kyc request is already in progress",
+    "status": 409,
+    "resolved_as": "409 ERR_KYC_ALREADY_PENDING"
+  },
+  {
+    "index": 77,
+    "sentinel": "kyc already verified",
+    "code": "ERR_KYC_ALREADY_VERIFIED",
+    "message": "kyc already verified",
+    "status": 409,
+    "resolved_as": "409 ERR_KYC_ALREADY_VERIFIED"
+  },
+  {
+    "index": 78,
+    "sentinel": "invalid kyc image",
+    "code": "ERR_VALIDATION",
+    "message": "invalid kyc image: a real jpeg or png, 200 to 8000 pixels per side, max 5MB",
+    "status": 400,
+    "resolved_as": "400 ERR_VALIDATION"
+  },
+  {
+    "index": 79,
+    "sentinel": "kyc request not found",
+    "code": "ERR_KYC_NOT_FOUND",
+    "message": "kyc request not found",
+    "status": 404,
+    "resolved_as": "404 ERR_KYC_NOT_FOUND"
+  },
+  {
+    "index": 80,
+    "sentinel": "kyc request already reviewed",
+    "code": "ERR_ALREADY_REVIEWED",
+    "message": "kyc request already reviewed",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_REVIEWED"
+  },
+  {
+    "index": 81,
+    "sentinel": "invalid file signature",
+    "code": "ERR_INVALID_SIGNATURE",
+    "message": "invalid file signature",
+    "status": 403,
+    "resolved_as": "403 ERR_INVALID_SIGNATURE"
+  },
+  {
+    "index": 82,
+    "sentinel": "signed link expired",
+    "code": "ERR_LINK_EXPIRED",
+    "message": "signed link expired",
+    "status": 410,
+    "resolved_as": "410 ERR_LINK_EXPIRED"
+  },
+  {
+    "index": 83,
+    "sentinel": "stored object not found",
+    "code": "ERR_FILE_NOT_FOUND",
+    "message": "file not found",
+    "status": 404,
+    "resolved_as": "404 ERR_FILE_NOT_FOUND"
+  },
+  {
+    "index": 84,
+    "sentinel": "invalid storage key",
+    "code": "ERR_FILE_NOT_FOUND",
+    "message": "file not found",
+    "status": 404,
+    "resolved_as": "404 ERR_FILE_NOT_FOUND"
+  },
+  {
+    "index": 85,
+    "sentinel": "fraud flag not found",
+    "code": "ERR_FLAG_NOT_FOUND",
+    "message": "fraud flag not found",
+    "status": 404,
+    "resolved_as": "404 ERR_FLAG_NOT_FOUND"
+  },
+  {
+    "index": 86,
+    "sentinel": "fraud flag already resolved",
+    "code": "ERR_ALREADY_RESOLVED",
+    "message": "fraud flag already resolved",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_RESOLVED"
+  },
+  {
+    "index": 87,
+    "sentinel": "transaction not found",
+    "code": "ERR_TXN_NOT_FOUND",
+    "message": "transaction not found",
+    "status": 404,
+    "resolved_as": "404 ERR_TXN_NOT_FOUND"
+  },
+  {
+    "index": 88,
+    "sentinel": "only completed transactions can be reversed",
+    "code": "ERR_TXN_NOT_REVERSIBLE",
+    "message": "only completed transactions can be reversed",
+    "status": 409,
+    "resolved_as": "409 ERR_TXN_NOT_REVERSIBLE"
+  },
+  {
+    "index": 89,
+    "sentinel": "transaction already reversed",
+    "code": "ERR_ALREADY_REVERSED",
+    "message": "transaction already reversed",
+    "status": 409,
+    "resolved_as": "409 ERR_ALREADY_REVERSED"
+  },
+  {
+    "index": 90,
+    "sentinel": "a reversal request is already pending for this transaction",
+    "code": "ERR_REVERSAL_PENDING",
+    "message": "a reversal request is already pending",
+    "status": 409,
+    "resolved_as": "409 ERR_REVERSAL_PENDING"
+  },
+  {
+    "index": 91,
+    "sentinel": "cannot approve your own request",
+    "code": "ERR_SELF_APPROVAL",
+    "message": "cannot approve your own request",
+    "status": 403,
+    "resolved_as": "403 ERR_SELF_APPROVAL"
+  },
+  {
+    "index": 92,
+    "sentinel": "reconciliation already ran for this date",
+    "code": "ERR_RECON_ALREADY_RAN",
+    "message": "reconciliation already ran for this date",
+    "status": 409,
+    "resolved_as": "409 ERR_RECON_ALREADY_RAN"
+  },
+  {
+    "index": 93,
+    "sentinel": "reconciliation run not found",
+    "code": "ERR_RECON_NOT_FOUND",
+    "message": "reconciliation run not found",
+    "status": 404,
+    "resolved_as": "404 ERR_RECON_NOT_FOUND"
+  },
+  {
+    "index": 94,
+    "sentinel": "callback amount does not match transaction",
+    "code": "ERR_CALLBACK_AMOUNT_MISMATCH",
+    "message": "callback amount does not match transaction",
+    "status": 422,
+    "resolved_as": "422 ERR_CALLBACK_AMOUNT_MISMATCH"
+  },
+  {
+    "index": 95,
+    "sentinel": "QR code is invalid",
+    "code": "ERR_QR_INVALID",
+    "message": "invalid QR signature or payload",
+    "status": 400,
+    "resolved_as": "400 ERR_QR_INVALID"
+  },
+  {
+    "index": 96,
+    "sentinel": "QR code is expired",
+    "code": "ERR_QR_EXPIRED",
+    "message": "QR code has expired",
+    "status": 410,
+    "resolved_as": "410 ERR_QR_EXPIRED"
+  },
+  {
+    "index": 97,
+    "sentinel": "receiver token invalid",
+    "code": "ERR_QR_INVALID",
+    "message": "invalid receiver token",
+    "status": 400,
+    "resolved_as": "400 ERR_QR_INVALID"
+  },
+  {
+    "index": 98,
+    "sentinel": "receiver token expired",
+    "code": "ERR_QR_EXPIRED",
+    "message": "receiver token has expired",
+    "status": 410,
+    "resolved_as": "410 ERR_QR_EXPIRED"
+  }
+]

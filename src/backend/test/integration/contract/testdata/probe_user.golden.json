@@ -1,0 +1,665 @@
+{
+  "GET /v1/fees/preview": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "amount must be an integer (cents)",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "GET /v1/kyc/status": {
+    "body": {
+      "kyc_status": "none"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/me/totp": {
+    "body": {
+      "enabled": false,
+      "recovery_codes_left": 0
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/money-requests/:id": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "GET /v1/money-requests/inbox": {
+    "body": {
+      "requests": null
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/money-requests/sent": {
+    "body": {
+      "requests": null
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/org": {
+    "body": {
+      "organizations": []
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/org/approvals": {
+    "body": {
+      "approvals": null
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/org/approvals/:id": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "GET /v1/org/approvals/by-ref/:ref_code": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "GET /v1/transactions": {
+    "body": {
+      "next_cursor": "",
+      "next_cursor_id": "",
+      "transactions": []
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/transactions/:refCode": {
+    "body": {
+      "code": "ERR_TXN_NOT_FOUND",
+      "message": "transaction not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "GET /v1/transactions/:refCode/timeline": {
+    "body": {
+      "code": "ERR_TXN_NOT_FOUND",
+      "message": "transaction not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "GET /v1/users/lookup": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "phone query parameter is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "GET /v1/users/me": {
+    "body": {
+      "offer": {
+        "code": "OFFER_CUST_L0",
+        "daily_limit": 10000,
+        "monthly_limit": 100000,
+        "per_txn_limit": 10000
+      },
+      "txn_limit": 10000,
+      "user": {
+        "full_name": "Contract Probe",
+        "id": "<uuid:1>",
+        "kyc_status": "none",
+        "phone": "0911111111"
+      }
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/users/me/qr": {
+    "body": {
+      "expires_at": "<timestamp>",
+      "payload": "<opaque>",
+      "signature": "<opaque>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/vaults": {
+    "body": {
+      "vaults": []
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/wallets": {
+    "body": {
+      "wallets": [
+        {
+          "balance": 0,
+          "currency": "USD",
+          "id": "<uuid:1>",
+          "label": null,
+          "purpose": "main"
+        }
+      ]
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "PATCH /v1/me/pin": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "current_pin and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PATCH /v1/vaults/:id/round-up-target": {
+    "body": {
+      "code": "ERR_VAULT_NOT_FOUND",
+      "message": "vault not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/kyc/submit": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "multipart field is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/pin/reset/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "code and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/pin/reset/request": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/totp/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "code is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/totp/enroll": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/money-requests": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createRequestReq.PayerPhone' Error:Field validation for 'PayerPhone' failed on the 'required' tag\nKey: 'createRequestReq.Amount' Error:Field validation for 'Amount' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/money-requests/:id/cancel": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/:id/decline": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/:id/remind": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/split": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createSplitReq.PayerPhones' Error:Field validation for 'PayerPhones' failed on the 'required' tag\nKey: 'createSplitReq.TotalAmount' Error:Field validation for 'TotalAmount' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createOrgReq.Name' Error:Field validation for 'Name' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/members": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'addMemberReq.Phone' Error:Field validation for 'Phone' failed on the 'required' tag\nKey: 'addMemberReq.Role' Error:Field validation for 'Role' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/policies": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createPolicyReq.Name' Error:Field validation for 'Name' failed on the 'required' tag\nKey: 'createPolicyReq.Tiers' Error:Field validation for 'Tiers' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/transactions": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'disburseReq.Phone' Error:Field validation for 'Phone' failed on the 'required' tag\nKey: 'disburseReq.Amount' Error:Field validation for 'Amount' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/approvals/:id/cancel": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/org/approvals/:id/challenge": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/org/approvals/:id/decide": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'decideReq.Action' Error:Field validation for 'Action' failed on the 'required' tag\nKey: 'decideReq.OTP' Error:Field validation for 'OTP' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/qr/resolve": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'resolveReq.Payload' Error:Field validation for 'Payload' failed on the 'required' tag\nKey: 'resolveReq.Signature' Error:Field validation for 'Signature' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/challenge": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineChallengeReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineConfirmReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/request": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineRequestReq.ServiceCode' Error:Field validation for 'ServiceCode' failed on the 'required' tag\nKey: 'engineRequestReq.Amount' Error:Field validation for 'Amount' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/verify": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineVerifyReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag\nKey: 'engineVerifyReq.TwoFACode' Error:Field validation for 'TwoFACode' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/vaults": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createVaultReq.Label' Error:Field validation for 'Label' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/me/pin": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  }
+}

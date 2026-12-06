@@ -8,6 +8,7 @@ import { useRequestDetail, useDeclineRequest, useCancelRequest, useRemindRequest
 import { formatAmountUSD } from '@/src/lib/money';
 import { color } from '@/src/ui/tokens';
 import { SplitAvatarStack } from '@/src/ui';
+import { formatDateTime } from '@/src/lib/datetime';
 
 export default function RequestDetailScreen() {
   const router = useRouter();
@@ -142,7 +143,7 @@ export default function RequestDetailScreen() {
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return 'N/A';
-    return new Date(dateStr).toLocaleString('en-GB');
+    return formatDateTime(dateStr);
   };
 
   return (

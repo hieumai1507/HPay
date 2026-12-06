@@ -1,0 +1,1151 @@
+{
+  "GET /healthz": {
+    "body": {
+      "checks": {
+        "postgres": "ok",
+        "redis": "ok"
+      },
+      "role": "all",
+      "status": "ok"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "GET /v1/admin/ai/keys": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/ai/settings": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/approvals": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/attention/summary": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/audit": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/fraud-flags": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/kyc": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/offers": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/offers/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/orgs": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/orgs/:id/policies": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/recon/runs/:date": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/services": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/services/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/workflows": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/admin/workflows/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/fees/preview": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/files/*key": {
+    "body": {
+      "code": "ERR_INVALID_SIGNATURE",
+      "message": "invalid file signature",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 403
+  },
+  "GET /v1/kyc/status": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/me/totp": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/money-requests/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/money-requests/inbox": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/money-requests/sent": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/org": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/org/approvals": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/org/approvals/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/org/approvals/by-ref/:ref_code": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/transactions": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/transactions/:refCode": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/transactions/:refCode/timeline": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/users/lookup": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/users/me": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/users/me/qr": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/vaults": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "GET /v1/wallets": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "HEAD /healthz": {
+    "body": {
+      "checks": {
+        "postgres": "ok",
+        "redis": "ok"
+      },
+      "role": "all",
+      "status": "ok"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 200
+  },
+  "PATCH /v1/me/pin": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PATCH /v1/vaults/:id/round-up-target": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /internal/mock-bank/callback": {
+    "body": {
+      "code": "ERR_INVALID_CALLBACK_SECRET",
+      "message": "invalid callback secret",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/ai/keys": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/approvals/:id/decide": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/auth/login": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'adminLoginReq.Email' Error:Field validation for 'Email' failed on the 'required' tag\nKey: 'adminLoginReq.Password' Error:Field validation for 'Password' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/admin/fraud-flags/:id/resolve": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/kyc/:id/review": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/recon/run": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/reversals": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/users/:id/pin/reset": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/admin/users/:id/totp/reset": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/auth/login": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'loginReq.Phone' Error:Field validation for 'Phone' failed on the 'required' tag\nKey: 'loginReq.Password' Error:Field validation for 'Password' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/auth/logout": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'refreshReq.RefreshToken' Error:Field validation for 'RefreshToken' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/auth/refresh": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'refreshReq.RefreshToken' Error:Field validation for 'RefreshToken' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/auth/register": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'registerReq.Phone' Error:Field validation for 'Phone' failed on the 'required' tag\nKey: 'registerReq.Password' Error:Field validation for 'Password' failed on the 'required' tag\nKey: 'registerReq.FullName' Error:Field validation for 'FullName' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/kyc/submit": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/me/pin/reset/confirm": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/me/pin/reset/request": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/me/totp/confirm": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/me/totp/enroll": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/money-requests": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/money-requests/:id/cancel": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/money-requests/:id/decline": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/money-requests/:id/remind": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/money-requests/split": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/:id/members": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/:id/policies": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/:id/transactions": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/approvals/:id/cancel": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/approvals/:id/challenge": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/org/approvals/:id/decide": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/qr/resolve": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/transactions/challenge": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/transactions/confirm": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/transactions/request": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/transactions/verify": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "POST /v1/vaults": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PUT /v1/admin/ai/keys/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PUT /v1/admin/ai/settings": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PUT /v1/admin/orgs/:id/policies": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PUT /v1/admin/services/:id": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  },
+  "PUT /v1/me/pin": {
+    "body": {
+      "code": "ERR_INVALID_TOKEN",
+      "message": "missing bearer token"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 401
+  }
+}

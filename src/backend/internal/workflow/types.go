@@ -127,6 +127,13 @@ const (
 	EventStepResult = "workflow.step.result"
 )
 
+// compensateAttempt is the attempt number of a reverse (compensation) execution. Forward attempts
+// count 1, 2, 3...; compensation uses this fixed number so it never collides with a forward
+// attempt under the unique (instance, step, attempt) key, and "attempt < compensateAttempt" means
+// "a forward execution". The value is stored in step_executions and in events already published:
+// it must not change.
+const compensateAttempt = 101
+
 type StartEvent struct {
 	InstanceID uuid.UUID `json:"instance_id"`
 	Step       string    `json:"step"`

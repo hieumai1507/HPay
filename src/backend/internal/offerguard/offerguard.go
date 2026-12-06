@@ -53,6 +53,14 @@ type Guard struct {
 func New(pool *pgxpool.Pool) *Guard { return NewWithQueries(store.New(pool)) }
 
 // NewWithQueries lets callers share an existing Queries handle (tests, tx reuse).
+// LockUserWindows serializes one user's limit-window checks with a transaction-scoped advisory lock
+// (BUG-0017, BUG-0021): released at commit, so the second of two racing starts sees the first one's
+// volume when it runs CheckWindows. Take it on the transaction that will insert the counted row.
+func LockUserWindows(ctx context.Context, tx pgx.Tx, userID uuid.UUID) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, userID)
+	return err
+}
+
 func NewWithQueries(q *store.Queries) *Guard {
 	code := os.Getenv("DEFAULT_OFFER_CODE")
 	if code == "" {
@@ -68,24 +76,14 @@ func (g *Guard) Check(ctx context.Context, userID uuid.UUID, serviceCode string,
 	if err != nil {
 		return Decision{}, err
 	}
-	if !lim.offerActive {
-		return Decision{}, ErrOfferInactive
-	}
-	cfg := lim
-	if !cfg.IsEnabled {
-		return Decision{}, ErrServiceDisabled
-	}
-	if amount < cfg.MinAmount {
-		return Decision{}, ErrBelowMin
-	}
-	if cfg.MaxAmountPerTxn > 0 && amount > cfg.MaxAmountPerTxn {
-		return Decision{}, ErrLimitPerTxn
-	}
-
-	if err := g.checkWindows(ctx, cfg, userID, txnType, amount); err != nil {
+	if err := lim.checkAmount(amount); err != nil {
 		return Decision{}, err
 	}
-	return Decision{OfferServiceID: cfg.ID, AuthMethod: g.authFor(ctx, cfg.ID, amount)}, nil
+
+	if err := g.checkWindows(ctx, lim, userID, txnType, amount); err != nil {
+		return Decision{}, err
+	}
+	return Decision{OfferServiceID: lim.ID, AuthMethod: g.authFor(ctx, lim.ID, amount)}, nil
 }
 
 // CheckWindows re-runs the offer rules that can change while a request waits for its credential:
@@ -101,17 +99,8 @@ func (g *Guard) CheckWindows(ctx context.Context, userID uuid.UUID, serviceCode 
 	if err != nil {
 		return err
 	}
-	if !lim.offerActive {
-		return ErrOfferInactive
-	}
-	if !lim.IsEnabled {
-		return ErrServiceDisabled
-	}
-	if amount < lim.MinAmount {
-		return ErrBelowMin
-	}
-	if lim.MaxAmountPerTxn > 0 && amount > lim.MaxAmountPerTxn {
-		return ErrLimitPerTxn
+	if err := lim.checkAmount(amount); err != nil {
+		return err
 	}
 	return g.checkWindows(ctx, lim, userID, txnType, amount+fee)
 }
@@ -171,6 +160,26 @@ type limits struct {
 	IntervalSeconds int32
 	offerActive     bool
 	OfferCode       string
+}
+
+// checkAmount runs the four per-transaction rules in a fixed order: offer active, service enabled,
+// at least the minimum, at most the per-transaction cap (0 means no cap). Check, CheckAmount and
+// CheckWindows all use it, so a caller sees the same error whichever entry point it came through.
+// The order is part of the contract (precedence_test.go).
+func (l limits) checkAmount(amount int64) error {
+	if !l.offerActive {
+		return ErrOfferInactive
+	}
+	if !l.IsEnabled {
+		return ErrServiceDisabled
+	}
+	if amount < l.MinAmount {
+		return ErrBelowMin
+	}
+	if l.MaxAmountPerTxn > 0 && amount > l.MaxAmountPerTxn {
+		return ErrLimitPerTxn
+	}
+	return nil
 }
 
 // resolve finds the limits for (user, service). A user WITH an offer row is judged by
@@ -233,19 +242,7 @@ func (g *Guard) CheckAmount(ctx context.Context, userID uuid.UUID, serviceCode s
 	if err != nil {
 		return err
 	}
-	if !lim.offerActive {
-		return ErrOfferInactive
-	}
-	if !lim.IsEnabled {
-		return ErrServiceDisabled
-	}
-	if amount < lim.MinAmount {
-		return ErrBelowMin
-	}
-	if lim.MaxAmountPerTxn > 0 && amount > lim.MaxAmountPerTxn {
-		return ErrLimitPerTxn
-	}
-	return nil
+	return lim.checkAmount(amount)
 }
 
 func (g *Guard) volumeSince(ctx context.Context, userID uuid.UUID, txnType store.TxnType, since time.Time) (int64, error) {

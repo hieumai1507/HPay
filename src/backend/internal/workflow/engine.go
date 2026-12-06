@@ -246,7 +246,7 @@ func (e *Engine) buildCompensationQueue(ctx context.Context, q *store.Queries, i
 	}
 	completed := map[string]bool{}
 	for _, ex := range execs {
-		if ex.Status == store.StepStatusCompleted && ex.Attempt < 101 {
+		if ex.Status == store.StepStatusCompleted && ex.Attempt < compensateAttempt {
 			completed[ex.StepName] = true
 		}
 	}
@@ -334,7 +334,7 @@ func (e *Engine) onCompensateResult(ctx context.Context, q *store.Queries, inst 
 func (e *Engine) dispatchCompensate(ctx context.Context, q *store.Queries, instID uuid.UUID, step StepDef) error {
 	payload, err := json.Marshal(StartEvent{
 		InstanceID: instID, Step: step.Name, Handler: step.Handler,
-		Attempt: 101, Compensate: true,
+		Attempt: compensateAttempt, Compensate: true,
 	})
 	if err != nil {
 		return err

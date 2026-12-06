@@ -16,6 +16,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/src/api/client';
 import { useApprovalDetail, useApprovalInbox, useDecideApproval, approvalsKeys, type ApprovalSignature } from '@/src/queries';
 import { formatAmountUSD } from '@/src/lib/money';
+import { formatDateTime } from '@/src/lib/datetime';
 import { describeError, isApiError } from '@/src/lib/errors';
 
 const STATUS_LABEL: Record<string, { text: string; className: string }> = {
@@ -117,7 +118,7 @@ function SignatureRow({ sig }: { sig: ApprovalSignature }) {
             {sig.checker_name} <Text className="font-normal text-slate-400">· L{sig.level}</Text>
           </Text>
           <Text className="text-xs text-slate-500">
-            {sig.action === 'approve' ? 'Approved' : 'Rejected'} at {new Date(sig.acted_at).toLocaleString('en-GB')}
+            {sig.action === 'approve' ? 'Approved' : 'Rejected'} at {formatDateTime(sig.acted_at)}
           </Text>
         </View>
       </View>
@@ -295,7 +296,7 @@ export default function ApprovalDetailScreen() {
             <View className="flex-row justify-between items-center py-3.5 border-t border-slate-100 dark:border-slate-700">
               <Text className="text-xs font-semibold text-slate-500">Expires</Text>
               <Text className="text-sm font-medium text-slate-900 dark:text-white">
-                {new Date(data.expires_at).toLocaleString('en-GB')}
+                {formatDateTime(data.expires_at)}
               </Text>
             </View>
           </View>

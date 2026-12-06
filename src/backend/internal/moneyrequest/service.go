@@ -138,35 +138,13 @@ func (s *Service) CreateSplit(ctx context.Context, requesterID uuid.UUID, payerP
 	if len(payerPhones) == 0 {
 		return SplitResult{}, ErrBadSplit
 	}
-	shares := amounts
-	if shares == nil {
-		var err error
-		shares, err = SplitEven(totalAmount, len(payerPhones))
-		if err != nil {
-			return SplitResult{}, err
-		}
-	} else {
-		if len(shares) != len(payerPhones) {
-			return SplitResult{}, errors.New("amounts length must match payer_phones length")
-		}
-		if err := ValidateCustomSplit(shares, totalAmount); err != nil {
-			return SplitResult{}, err
-		}
+	shares, err := splitShares(totalAmount, payerPhones, amounts)
+	if err != nil {
+		return SplitResult{}, err
 	}
-
-	payerIDs := make([]uuid.UUID, len(payerPhones))
-	for i, phone := range payerPhones {
-		payer, err := s.q.GetUserByPhone(ctx, phone)
-		if err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				return SplitResult{}, ErrPayerNotFound
-			}
-			return SplitResult{}, err
-		}
-		if payer.ID == requesterID {
-			return SplitResult{}, ErrSelfRequest
-		}
-		payerIDs[i] = payer.ID
+	payerIDs, err := s.resolvePayers(ctx, requesterID, payerPhones)
+	if err != nil {
+		return SplitResult{}, err
 	}
 
 	hashParts := []string{strconv.FormatInt(totalAmount, 10), note}
@@ -214,6 +192,40 @@ func (s *Service) CreateSplit(ctx context.Context, requesterID uuid.UUID, payerP
 		return SplitResult{}, err
 	}
 	return SplitResult{SplitGroupID: groupID, Requests: results}, nil
+}
+
+// splitShares returns each payer's share: the custom amounts when given (they must match the payer
+// count and sum to the total), otherwise an even split.
+func splitShares(totalAmount int64, payerPhones []string, amounts []int64) ([]int64, error) {
+	if amounts == nil {
+		return SplitEven(totalAmount, len(payerPhones))
+	}
+	if len(amounts) != len(payerPhones) {
+		return nil, errors.New("amounts length must match payer_phones length")
+	}
+	if err := ValidateCustomSplit(amounts, totalAmount); err != nil {
+		return nil, err
+	}
+	return amounts, nil
+}
+
+// resolvePayers looks up every payer phone, in order, and refuses a split that includes the requester.
+func (s *Service) resolvePayers(ctx context.Context, requesterID uuid.UUID, payerPhones []string) ([]uuid.UUID, error) {
+	payerIDs := make([]uuid.UUID, len(payerPhones))
+	for i, phone := range payerPhones {
+		payer, err := s.q.GetUserByPhone(ctx, phone)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, ErrPayerNotFound
+			}
+			return nil, err
+		}
+		if payer.ID == requesterID {
+			return nil, ErrSelfRequest
+		}
+		payerIDs[i] = payer.ID
+	}
+	return payerIDs, nil
 }
 
 type PayResult struct {
@@ -292,7 +304,7 @@ func (s *Service) Pay(ctx context.Context, payerID, requestID uuid.UUID, idemKey
 	// starts with a transaction lock (taken after the request row lock, released at commit, after
 	// the insert that makes this amount count), then check the per-transaction cap, the daily and
 	// monthly volume and the interval throttle. Everything runs on this transaction's connection.
-	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('limit-window:' || $1::text, 0))`, payerID); err != nil {
+	if err := offerguard.LockUserWindows(ctx, tx, payerID); err != nil {
 		return PayResult{}, err
 	}
 	if err := offerguard.NewWithQueries(qtx).CheckWindows(ctx, payerID, "MONEY_REQUEST", store.TxnTypeP2p, req.Amount, feeAmt); err != nil {

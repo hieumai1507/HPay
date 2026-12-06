@@ -1,0 +1,388 @@
+{
+  "PATCH /v1/me/pin": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "current_pin and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PATCH /v1/vaults/:id/round-up-target": {
+    "body": {
+      "code": "ERR_VAULT_NOT_FOUND",
+      "message": "vault not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/kyc/submit": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "multipart field is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/pin/reset/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "code and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/pin/reset/request": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/totp/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "code is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/me/totp/enroll": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password is required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/money-requests": {
+    "body": {
+      "code": "ERR_IDEMPOTENCY_KEY_REQUIRED",
+      "message": "Idempotency-Key header (<=64 chars) is required"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/money-requests/:id/cancel": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/:id/decline": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/:id/remind": {
+    "body": {
+      "code": "ERR_REQUEST_NOT_FOUND",
+      "message": "money request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/money-requests/split": {
+    "body": {
+      "code": "ERR_IDEMPOTENCY_KEY_REQUIRED",
+      "message": "Idempotency-Key header (<=64 chars) is required"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createOrgReq.Name' Error:Field validation for 'Name' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/members": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'addMemberReq.Phone' Error:Field validation for 'Phone' failed on the 'required' tag\nKey: 'addMemberReq.Role' Error:Field validation for 'Role' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/policies": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createPolicyReq.Name' Error:Field validation for 'Name' failed on the 'required' tag\nKey: 'createPolicyReq.Tiers' Error:Field validation for 'Tiers' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/:id/transactions": {
+    "body": {
+      "code": "ERR_IDEMPOTENCY_KEY_REQUIRED",
+      "message": "Idempotency-Key header (<=64 chars) is required"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/org/approvals/:id/cancel": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/org/approvals/:id/challenge": {
+    "body": {
+      "code": "ERR_APPROVAL_NOT_FOUND",
+      "message": "approval request not found",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 404
+  },
+  "POST /v1/org/approvals/:id/decide": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'decideReq.Action' Error:Field validation for 'Action' failed on the 'required' tag\nKey: 'decideReq.OTP' Error:Field validation for 'OTP' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/qr/resolve": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'resolveReq.Payload' Error:Field validation for 'Payload' failed on the 'required' tag\nKey: 'resolveReq.Signature' Error:Field validation for 'Signature' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/challenge": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineChallengeReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/confirm": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineConfirmReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/request": {
+    "body": {
+      "code": "ERR_IDEMPOTENCY_KEY_REQUIRED",
+      "message": "Idempotency-Key header (<=64 chars) is required"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/transactions/verify": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'engineVerifyReq.TransactionID' Error:Field validation for 'TransactionID' failed on the 'required' tag\nKey: 'engineVerifyReq.TwoFACode' Error:Field validation for 'TwoFACode' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "POST /v1/vaults": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "Key: 'createVaultReq.Label' Error:Field validation for 'Label' failed on the 'required' tag",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  },
+  "PUT /v1/me/pin": {
+    "body": {
+      "code": "ERR_VALIDATION",
+      "message": "password and new_pin are required",
+      "request_id": "<request-id>"
+    },
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "X-Request-Id": "<set>"
+    },
+    "status": 400
+  }
+}

@@ -10,7 +10,7 @@ import { ApiError } from '@/api/errors';
 import { toneForVerdict, useKYCQueue, type KYCQueueItem, type KYCTab } from '@/queries';
 import { Badge, Input, Tabs } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const TABS: { key: KYCTab; label: string }[] = [
   { key: 'manual', label: 'Pending' },
@@ -130,7 +130,7 @@ export default function KYCPage() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (

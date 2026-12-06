@@ -2,15 +2,60 @@ package api
 
 import (
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/hieumai1507/hpay-backend/internal/auth"
+	"github.com/hieumai1507/hpay-backend/internal/platform/config"
 )
+
+// requestID tags every request; propagated into logs and (later) events.
+func requestID() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id := c.GetHeader("X-Request-Id")
+		if id == "" {
+			id = uuid.NewString()
+		}
+		c.Set("request_id", id)
+		c.Writer.Header().Set("X-Request-Id", id)
+		c.Next()
+	}
+}
+
+// securityHeaders sets baseline response headers. HSTS only in production,
+// where the service is served over TLS by the proxy.
+func securityHeaders(cfg config.Config) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		h := c.Writer.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
+		if cfg.IsProduction() {
+			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+		}
+		c.Next()
+	}
+}
+
+func accessLog(log *slog.Logger) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		log.Info("http",
+			"request_id", c.GetString("request_id"),
+			"method", c.Request.Method,
+			"path", c.FullPath(),
+			"status", c.Writer.Status(),
+			"dur_ms", time.Since(start).Milliseconds(),
+		)
+	}
+}
 
 // RequireAuth validates the Bearer access token and stores identity in context.
 func RequireAuth(issuer *auth.JWTIssuer) gin.HandlerFunc {

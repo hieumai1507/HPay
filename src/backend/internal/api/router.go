@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
@@ -266,33 +265,6 @@ func NewRouter(d Deps) *gin.Engine {
 	return r
 }
 
-// requestID tags every request; propagated into logs and (later) events.
-func requestID() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		id := c.GetHeader("X-Request-Id")
-		if id == "" {
-			id = uuid.NewString()
-		}
-		c.Set("request_id", id)
-		c.Writer.Header().Set("X-Request-Id", id)
-		c.Next()
-	}
-}
-
-func accessLog(log *slog.Logger) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		start := time.Now()
-		c.Next()
-		log.Info("http",
-			"request_id", c.GetString("request_id"),
-			"method", c.Request.Method,
-			"path", c.FullPath(),
-			"status", c.Writer.Status(),
-			"dur_ms", time.Since(start).Milliseconds(),
-		)
-	}
-}
-
 // healthz reports readiness of postgres and redis. Degraded returns 503 with
 // per-dependency detail (groundwork for E17: redis-down must be observable).
 func healthz(d Deps) gin.HandlerFunc {
@@ -314,11 +286,4 @@ func healthz(d Deps) gin.HandlerFunc {
 		}
 		c.JSON(status, healthBody(d.Cfg, pgErr, redisErr))
 	}
-}
-
-func statusWord(code int) string {
-	if code == http.StatusOK {
-		return "ok"
-	}
-	return "degraded"
 }

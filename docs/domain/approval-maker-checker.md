@@ -155,7 +155,6 @@ Org user JWT (`router.go:151-162`): `GET /v1/org/approvals`, `GET /v1/org/approv
 
 ## 10. Known gaps (as-is vs intended)
 - **Self-approval is not an explicit rule for org requests**: it relies on role exclusivity per org (BR above). The audit lists "explicit self-approval" as a next step (`AUDIT-REPORT.md:353`). For admin requests it is explicit (`admin.go:67`).
-- **AdminDecide does not check `expires_at`** (`admin.go:64-69`; compare `service.go:225`). An overdue reversal can still be decided until the sweeper (30 s tick) finalizes it.
 - **Executor failure leaves the request pending**: a reversal whose receiver lacks funds returns `ErrInsufficientBalance` from the executor; the whole finalize rolls back (BE-H4, see `reversal.md`).
 - **Tier `level` has no upper bound** (`evaluate.go:82`) but `org_members.checker_level` is limited to 1..5 (000005:34); a tier above 5 could never be signed.
 - **Policy ranges** may overlap or leave gaps; overlap resolved by highest version, gaps fail with `ErrNoPolicy` at creation.
@@ -165,12 +164,12 @@ Org user JWT (`router.go:151-162`): `GET /v1/org/approvals`, `GET /v1/org/approv
 - Existing orgs created before a policy exists cannot disburse (`ErrNoPolicy`, 400).
 
 ## 11. Code map
-- `internal/approval/service.go`: OnPause 86, Challenge 152, Cancel 176, eligibility 221, Decide 405, finalize 496, resumeWorkflow 521, ExpireDue 585.
-- `internal/approval/admin.go`: AdminInbox 24, AdminDecide 46.
+- `internal/approval/service.go`: OnPause, Challenge, Cancel, eligibility, Decide, `recordAndEvaluate`, finalize, resumeWorkflow, ExpireDue (find by name; line numbers drift).
+- `internal/approval/admin.go`: AdminInbox, AdminNeedsManual, AdminDecide, finalizeOrPark.
+- `recordAndEvaluate` (service.go) is the block `Decide` and `AdminDecide` share, run after each has locked the row and done its own checks: it records the actor's action at the current level (a repeat is `ErrAlreadyActed`), reads all actions back and evaluates the frozen policy snapshot (an unreadable snapshot is `policy snapshot corrupt`, nothing recorded; pinned by `TestAdminDecide_ACorruptPolicySnapshotStopsTheDecision`). What follows (next level, finalize or `finalizeOrPark`, audit row) stays in each caller on purpose.
 - `internal/approval/evaluate.go`: Evaluate 54, ValidateTiers 76.
 - `internal/approval/sweeper.go`: Run 22.
 - `internal/api/approval_handler.go`, `internal/api/admin_ops_handler.go:148`.
 
 ## 12. Open questions
 - Should org self-approval be an explicit check independent of roles? (owner: product, not decided)
-- Should AdminDecide enforce expiry? (owner: backend, not decided)

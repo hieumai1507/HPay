@@ -6,10 +6,10 @@ import {
   createColumnHelper,
 } from '@tanstack/react-table';
 import { useWorkflowInstances, type WorkflowInstance } from '@/queries';
-import { Badge, ErrorNotice } from '@/ui';
+import { ErrorNotice, StatusBadge, type StatusStyle } from '@/ui';
 import { formatUsd } from '@/lib/money';
 import { DataTable } from '@/components/table/DataTable';
-import { useTableQueryState } from '@/hooks/useTableQueryState';
+import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
 const columnHelper = createColumnHelper<WorkflowInstance>();
 
@@ -101,7 +101,7 @@ export default function WorkflowPage() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    pageCount: pageCountFor(total, pagination.pageSize),
   });
 
   return (
@@ -184,26 +184,18 @@ export default function WorkflowPage() {
   );
 }
 
+const WORKFLOW_STATUS: Record<string, StatusStyle> = {
+  failed: { tone: 'danger', label: 'Failed' },
+  running: { tone: 'info', label: 'Running' },
+  waiting: { tone: 'warning', label: 'Waiting approval' },
+  waiting_approval: { tone: 'warning', label: 'Waiting approval' },
+  recovering: { tone: 'info', label: 'Recovering' },
+  compensating: { tone: 'warning', label: 'Compensating' },
+  compensation_failed: { tone: 'danger', label: 'Compensation failed' },
+  completed: { tone: 'success', label: 'Completed' },
+  compensated: { tone: 'neutral', label: 'Compensated ↩' },
+};
+
 function renderStatusBadge(status: WorkflowInstance['status']) {
-  switch (status) {
-    case 'failed':
-      return <Badge tone="danger">Failed</Badge>;
-    case 'running':
-      return <Badge tone="info">Running</Badge>;
-    case 'waiting':
-    case 'waiting_approval':
-      return <Badge tone="warning">Waiting approval</Badge>;
-    case 'recovering':
-      return <Badge tone="info">Recovering</Badge>;
-    case 'compensating':
-      return <Badge tone="warning">Compensating</Badge>;
-    case 'compensation_failed':
-      return <Badge tone="danger">Compensation failed</Badge>;
-    case 'completed':
-      return <Badge tone="success">Completed</Badge>;
-    case 'compensated':
-      return <Badge tone="neutral">Compensated ↩</Badge>;
-    default:
-      return <Badge tone="neutral">{status}</Badge>;
-  }
+  return <StatusBadge status={status} styles={WORKFLOW_STATUS} />;
 }

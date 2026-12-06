@@ -5,7 +5,7 @@ import {
   createColumnHelper,
 } from '@tanstack/react-table';
 import { useReconRun, useRunRecon, type ReconItem } from '@/queries';
-import { Badge } from '@/ui';
+import { StatusBadge, type StatusStyle } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
 import { useTableQueryState } from '@/hooks/useTableQueryState';
 import { ACTION_PERMISSION, NO_PERMISSION_REASON } from '@/lib/access';
@@ -222,17 +222,13 @@ export default function ReconPage() {
   );
 }
 
+const RECON_STATUS: Record<string, StatusStyle> = {
+  missing_external: { tone: 'danger', label: 'missing_external' },
+  missing_internal: { tone: 'warning', label: 'missing_internal' },
+  amount_mismatch: { tone: 'danger', label: 'amount_mismatch' },
+  matched: { tone: 'success', label: 'matched' },
+};
+
 function renderReconStatusBadge(status: ReconItem['status']) {
-  switch (status) {
-    case 'missing_external':
-      return <Badge tone="danger">missing_external</Badge>;
-    case 'missing_internal':
-      return <Badge tone="warning">missing_internal</Badge>;
-    case 'amount_mismatch':
-      return <Badge tone="danger">amount_mismatch</Badge>;
-    case 'matched':
-      return <Badge tone="success">matched</Badge>;
-    default:
-      return <Badge tone="neutral">{status}</Badge>;
-  }
+  return <StatusBadge status={status} styles={RECON_STATUS} />;
 }

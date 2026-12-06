@@ -428,34 +428,10 @@ func (s *Service) Decide(ctx context.Context, checkerID, requestID uuid.UUID, ap
 		return DecideResult{}, err
 	}
 
-	action := store.ApprovalDecisionReject
-	if approve {
-		action = store.ApprovalDecisionApprove
-	}
-	if _, err := q.InsertApprovalAction(ctx, store.InsertApprovalActionParams{
-		RequestID: req.ID, CheckerID: checkerID, Level: req.CurrentLevel, Action: action,
-	}); err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-			return DecideResult{}, ErrAlreadyActed
-		}
-		return DecideResult{}, err
-	}
-
-	actions, err := q.ListApprovalActions(ctx, req.ID)
+	d, err := recordAndEvaluate(ctx, q, req.ID, req.CurrentLevel, req.PolicySnapshot, checkerID, approve)
 	if err != nil {
 		return DecideResult{}, err
 	}
-	views := make([]ActionView, 0, len(actions))
-	for _, a := range actions {
-		views = append(views, ActionView{Level: int(a.Level), Approve: a.Action == store.ApprovalDecisionApprove})
-	}
-	var snap PolicySnapshot
-	if err := json.Unmarshal(req.PolicySnapshot, &snap); err != nil {
-		return DecideResult{}, fmt.Errorf("policy snapshot corrupt: %w", err)
-	}
-
-	d := Evaluate(snap, views)
 	res := DecideResult{Status: string(d.Status), CurrentLevel: d.CurrentLevel}
 	switch d.Status {
 	case DecisionPending:
@@ -489,6 +465,42 @@ func (s *Service) Decide(ctx context.Context, checkerID, requestID uuid.UUID, ap
 		return DecideResult{}, err
 	}
 	return res, nil
+}
+
+// recordAndEvaluate is the part Decide (org checkers) and AdminDecide (admins) share, run inside the
+// caller's transaction and after the caller has locked the request row and checked who may act: it
+// records the actor's action at the request's current level (a second action by the same actor is
+// ErrAlreadyActed), reads every recorded action back and evaluates the policy snapshot frozen at
+// creation time. What happens next (next level, finalize, savepoint, audit row) stays with the caller,
+// because the two paths differ there on purpose.
+func recordAndEvaluate(ctx context.Context, q *store.Queries, requestID uuid.UUID, level int16, policySnapshot []byte, actorID uuid.UUID, approve bool) (Decision, error) {
+	action := store.ApprovalDecisionReject
+	if approve {
+		action = store.ApprovalDecisionApprove
+	}
+	if _, err := q.InsertApprovalAction(ctx, store.InsertApprovalActionParams{
+		RequestID: requestID, CheckerID: actorID, Level: level, Action: action,
+	}); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return Decision{}, ErrAlreadyActed
+		}
+		return Decision{}, err
+	}
+
+	actions, err := q.ListApprovalActions(ctx, requestID)
+	if err != nil {
+		return Decision{}, err
+	}
+	views := make([]ActionView, 0, len(actions))
+	for _, a := range actions {
+		views = append(views, ActionView{Level: int(a.Level), Approve: a.Action == store.ApprovalDecisionApprove})
+	}
+	var snap PolicySnapshot
+	if err := json.Unmarshal(policySnapshot, &snap); err != nil {
+		return Decision{}, fmt.Errorf("policy snapshot corrupt: %w", err)
+	}
+	return Evaluate(snap, views), nil
 }
 
 // finalize flips pending -> terminal (guarded) and runs the subject executor

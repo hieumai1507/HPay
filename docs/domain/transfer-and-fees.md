@@ -199,9 +199,9 @@ Error mapping: limits -> `ERR_LIMIT_PER_TXN|ERR_LIMIT_DAILY|ERR_LIMIT_MONTHLY` (
 ## 11. Code map
 | Path | Responsibility |
 |------|----------------|
-| `internal/transfer/service.go:277` | `ExecuteEngineRequest` main entry |
-| `internal/transfer/service.go:426` | `planWallets` wallet strategies |
-| `internal/transfer/service.go`, `internal/transfer/auth_gate.go` | `ExecuteEngineConfirm` (authenticate and start), `ExecuteEngineChallenge`, `ExpireAwaitingAuth`, `Authenticator` |
+| `internal/transfer/service.go` | `ExecuteEngineRequest` main entry; `requiredAuth` (OfferGuard limits and auth band, 2fa enrolment, PIN-cooling, nothing written), `normalizeServiceCode` (trim, upper-case, empty means `P2P_TRANSFER`), `engineRequestHash` |
+| `internal/transfer/service.go` | `planWallets` wallet strategies |
+| `internal/transfer/service.go`, `internal/transfer/auth_gate.go` | `ExecuteEngineConfirm` (authenticate and start), `ExecuteEngineChallenge`, `ExpireAwaitingAuth`, `Authenticator`. `ExecuteEngineConfirm` step 1 is `verifyHeldCredential` and must stay OUTSIDE any transaction (VerifyPIN writes its attempt counter through the pool; inside a transaction N parallel confirms on a pool of N deadlock). Step 2 takes the row lock, then `offerguard.LockUserWindows` and `CheckWindows` (BUG-0017) |
 | `internal/transfer/service.go:88,163,209` | `TransferToUser` (dead), `FeePreview`, `TimelineFor` |
 | `internal/fee/fee.go:25,45` | `Calc`, `For` |
 | `internal/offerguard/offerguard.go:64,136` | `Check`, `authFor` |
