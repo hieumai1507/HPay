@@ -47,13 +47,19 @@ func accessLog(log *slog.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
 		c.Next()
-		log.Info("http",
+		attrs := []any{
 			"request_id", c.GetString("request_id"),
 			"method", c.Request.Method,
 			"path", c.FullPath(),
 			"status", c.Writer.Status(),
 			"dur_ms", time.Since(start).Milliseconds(),
-		)
+		}
+		// respondErr records the cause of an unmapped (500) error on the gin context. It is logged here,
+		// next to the request id, and is never part of the response.
+		if last := c.Errors.Last(); last != nil {
+			attrs = append(attrs, "error", last.Error())
+		}
+		log.Info("http", attrs...)
 	}
 }
 

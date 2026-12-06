@@ -158,7 +158,7 @@ There is no HTTP endpoint that creates or edits services, actions, offers, offer
 - Offer deactivated (`is_active=false`): the `user_offers` join returns no row, so the user falls to the default offer rather than being blocked (`offer_guard.sql:7`, `offerguard.go:69-78`).
 
 ## 10. Known gaps (as-is vs intended)
-- **SSRF** in the action pipeline is FIXED in the working tree (2026-11-21, not yet committed): BUG-0014, BR-SC-19. Remaining: no write-time validation (no endpoint exists yet), no DNS egress control at the deployment level, no private-network partner exception process.
+- **SSRF** in the action pipeline is FIXED in the working tree (2026-11-21, not yet committed): BUG-0014, BR-SC-19. BUG-0023 added the non-public ranges the first version missed (0.0.0.0/8, 198.18.0.0/15, the TEST-NETs, 240.0.0.0/4, NAT64, IPv6 documentation). Remaining: no write-time validation (no endpoint exists yet), no DNS egress control at the deployment level, no private-network partner exception process.
 - **BE-H2**: FIXED (BUG-0017, BUG-0018). Daily and monthly limits and the interval throttle are re-checked at confirm under a per-user advisory lock, and the day and month windows use Asia/Ho_Chi_Minh (UTC+7). Remaining: a request that needs no confirmation is checked only at request time.
 - **BE-C2**: the auth method from the matrix is only a returned label; the engine starts the workflow without verifying PIN/OTP (`transfer/service.go:390`). The matrix therefore does not enforce authentication.
 - **BE-H7**: gateway selection depends on `Env != "production"` while documented env values exclude `production`.

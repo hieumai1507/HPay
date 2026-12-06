@@ -8,7 +8,11 @@
 # database "HPay" is the shared one used by a single developer.
 param(
   [string]$GoArgs = "./... -count=1",
-  [string]$Db = "HPay"
+  [string]$Db = "HPay",
+  # Optional: pin the test container to some CPUs, e.g. "0-3". runtime.NumCPU() then reports 4, so the
+  # argon2 tests (64 MiB per hash, one per CPU, several times that under -race) fit in a machine with
+  # little free RAM; without it a full -race run of internal/auth could take Docker down. Empty = all CPUs.
+  [string]$CpuSet = ""
 )
 $ErrorActionPreference = "Continue"   # docker writes status lines to stderr
 if ($Db -notmatch '^[A-Za-z][A-Za-z0-9_]{0,40}$') { throw "invalid -Db name '$Db' (letters, digits, underscore)" }
@@ -31,7 +35,8 @@ try {
   }
   $mig = "postgres://HPay:HPay@postgres:5432/${Db}?sslmode=disable"
   docker run --rm --network hpay_default -v "${PWD}\db\migrations:/migrations" migrate/migrate:v4.17.1 -path=/migrations -database $mig up 2>&1 | Select-Object -Last 2
-  docker run --rm --network hpay_default `
+  $cpuArgs = @(); if ($CpuSet) { $cpuArgs = @("--cpuset-cpus=$CpuSet") }
+  docker run --rm @cpuArgs --network hpay_default `
     -v "${PWD}:/src" -v "$root\src\admin\src\stores:/admin-stores:ro" -v "$root\scripts\test-backend.sh:/run-tests.sh" `
     -v hpay-gomod:/go/pkg/mod -v hpay-gobuild:/root/.cache/go-build `
     -e TEST_DATABASE_URL=$mig -e REDIS_ADDR=redis:6379 -e TEST_REDIS_ADDR=redis:6379 -e APP_ENV=ci -e ADMIN_STORE_FILE=/admin-stores/admin.ts -e GOFLAGS=-buildvcs=false -e TEST_DB_MAX_CONNS=$env:TEST_DB_MAX_CONNS -e LOAD_USERS=$env:LOAD_USERS -e LOAD_WORKERS=$env:LOAD_WORKERS -e LOAD_SECONDS=$env:LOAD_SECONDS `

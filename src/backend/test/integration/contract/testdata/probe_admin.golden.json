@@ -212,8 +212,8 @@
   },
   "GET /v1/admin/offers/:id": {
     "body": {
-      "code": "ERR_INTERNAL",
-      "message": "internal error",
+      "code": "ERR_OFFER_NOT_FOUND",
+      "message": "offer not found",
       "request_id": "<request-id>"
     },
     "headers": {
@@ -223,7 +223,7 @@
       "X-Frame-Options": "DENY",
       "X-Request-Id": "<set>"
     },
-    "status": 500
+    "status": 404
   },
   "GET /v1/admin/orgs": {
     "body": {
@@ -399,8 +399,8 @@
   },
   "GET /v1/admin/services/:id": {
     "body": {
-      "code": "ERR_INTERNAL",
-      "message": "internal error",
+      "code": "ERR_SERVICE_NOT_FOUND",
+      "message": "service not found",
       "request_id": "<request-id>"
     },
     "headers": {
@@ -410,7 +410,7 @@
       "X-Frame-Options": "DENY",
       "X-Request-Id": "<set>"
     },
-    "status": 500
+    "status": 404
   },
   "GET /v1/admin/workflows": {
     "body": {
@@ -431,8 +431,8 @@
   },
   "GET /v1/admin/workflows/:id": {
     "body": {
-      "code": "ERR_INTERNAL",
-      "message": "internal error",
+      "code": "ERR_WORKFLOW_NOT_FOUND",
+      "message": "workflow instance not found",
       "request_id": "<request-id>"
     },
     "headers": {
@@ -442,7 +442,7 @@
       "X-Frame-Options": "DENY",
       "X-Request-Id": "<set>"
     },
-    "status": 500
+    "status": 404
   },
   "POST /v1/admin/ai/keys": {
     "body": {
