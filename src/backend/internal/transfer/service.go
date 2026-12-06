@@ -628,26 +628,9 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 	// pooled connection inside a transaction: with N parallel confirms and a pool of N
 	// connections every one of them would wait for a second connection and none would ever
 	// get it (a deadlock seen on a 2-CPU CI runner). A failed attempt persists either way.
-	pre, err := s.q.GetOwnedTransactionForUpdateless(ctx, store.GetOwnedTransactionForUpdatelessParams{
-		ID: input.TransactionID, InitiatedBy: input.SenderUserID,
-	})
+	preStatus, err := s.verifyHeldCredential(ctx, input)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return Result{}, ErrTxnNotFound
-		}
 		return Result{}, err
-	}
-	if pre.Status == store.TxnStatusAwaitingAuth {
-		if time.Since(pre.CreatedAt.Time) > AwaitingAuthTTL {
-			return Result{}, ErrAuthExpired
-		}
-		method := string(pre.AuthMethod.AuthMethodEnum)
-		if !pre.AuthMethod.Valid || !needsAuth(method) {
-			return Result{}, ErrAuthMethodUnavailable
-		}
-		if err := s.confirmCredential(ctx, input.SenderUserID, pre.ID, method, input.PIN, input.OTP, input.TOTP); err != nil {
-			return Result{}, err
-		}
 	}
 
 	// Step 2, one short transaction: take the row lock, re-check the state under it, and start
@@ -679,7 +662,7 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 		}
 		return res, nil // already started (or finished): report the state, start nothing
 	}
-	if pre.Status != store.TxnStatusAwaitingAuth {
+	if preStatus != store.TxnStatusAwaitingAuth {
 		// The first read saw a started transaction, so no credential was checked; it has
 		// since gone back to awaiting_auth, which cannot happen. Fail closed rather than start.
 		return Result{}, ErrAuthMethodUnavailable
@@ -724,6 +707,36 @@ func (s *Service) ExecuteEngineConfirm(ctx context.Context, input EngineConfirmI
 	res.Status = string(store.TxnStatusProcessing)
 	return res, nil
 }
+
+// verifyHeldCredential is step 1 of ExecuteEngineConfirm, run with no transaction held: it reads the
+// owned request without a lock and, when it is still awaiting_auth, checks it has not expired and
+// verifies the credential its auth method needs. It returns the status it saw so the locked re-read
+// can tell whether a credential was checked at all.
+func (s *Service) verifyHeldCredential(ctx context.Context, input EngineConfirmInput) (store.TxnStatus, error) {
+	pre, err := s.q.GetOwnedTransactionForUpdateless(ctx, store.GetOwnedTransactionForUpdatelessParams{
+		ID: input.TransactionID, InitiatedBy: input.SenderUserID,
+	})
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", ErrTxnNotFound
+		}
+		return "", err
+	}
+	if pre.Status == store.TxnStatusAwaitingAuth {
+		if time.Since(pre.CreatedAt.Time) > AwaitingAuthTTL {
+			return "", ErrAuthExpired
+		}
+		method := string(pre.AuthMethod.AuthMethodEnum)
+		if !pre.AuthMethod.Valid || !needsAuth(method) {
+			return "", ErrAuthMethodUnavailable
+		}
+		if err := s.confirmCredential(ctx, input.SenderUserID, pre.ID, method, input.PIN, input.OTP, input.TOTP); err != nil {
+			return "", err
+		}
+	}
+	return pre.Status, nil
+}
+
 func (s *Service) ExecuteEngineVerify(ctx context.Context, txnID, senderID uuid.UUID, code string) (Result, error) {
 	return s.ExecuteEngineConfirm(ctx, EngineConfirmInput{
 		TransactionID: txnID,
