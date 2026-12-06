@@ -753,6 +753,38 @@
   },
   {
     "index": 94,
+    "sentinel": "service not found",
+    "code": "ERR_SERVICE_NOT_FOUND",
+    "message": "service not found",
+    "status": 404,
+    "resolved_as": "404 ERR_SERVICE_NOT_FOUND"
+  },
+  {
+    "index": 95,
+    "sentinel": "offer not found",
+    "code": "ERR_OFFER_NOT_FOUND",
+    "message": "offer not found",
+    "status": 404,
+    "resolved_as": "404 ERR_OFFER_NOT_FOUND"
+  },
+  {
+    "index": 96,
+    "sentinel": "workflow instance not found",
+    "code": "ERR_WORKFLOW_NOT_FOUND",
+    "message": "workflow instance not found",
+    "status": 404,
+    "resolved_as": "404 ERR_WORKFLOW_NOT_FOUND"
+  },
+  {
+    "index": 97,
+    "sentinel": "ai key not found",
+    "code": "ERR_NOT_FOUND",
+    "message": "AI key not found",
+    "status": 404,
+    "resolved_as": "404 ERR_NOT_FOUND"
+  },
+  {
+    "index": 98,
     "sentinel": "callback amount does not match transaction",
     "code": "ERR_CALLBACK_AMOUNT_MISMATCH",
     "message": "callback amount does not match transaction",
@@ -760,7 +792,7 @@
     "resolved_as": "422 ERR_CALLBACK_AMOUNT_MISMATCH"
   },
   {
-    "index": 95,
+    "index": 99,
     "sentinel": "QR code is invalid",
     "code": "ERR_QR_INVALID",
     "message": "invalid QR signature or payload",
@@ -768,7 +800,7 @@
     "resolved_as": "400 ERR_QR_INVALID"
   },
   {
-    "index": 96,
+    "index": 100,
     "sentinel": "QR code is expired",
     "code": "ERR_QR_EXPIRED",
     "message": "QR code has expired",
@@ -776,7 +808,7 @@
     "resolved_as": "410 ERR_QR_EXPIRED"
   },
   {
-    "index": 97,
+    "index": 101,
     "sentinel": "receiver token invalid",
     "code": "ERR_QR_INVALID",
     "message": "invalid receiver token",
@@ -784,7 +816,7 @@
     "resolved_as": "400 ERR_QR_INVALID"
   },
   {
-    "index": 98,
+    "index": 102,
     "sentinel": "receiver token expired",
     "code": "ERR_QR_EXPIRED",
     "message": "receiver token has expired",

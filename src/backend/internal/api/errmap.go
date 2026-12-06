@@ -14,6 +14,7 @@ import (
 	"github.com/hieumai1507/hpay-backend/internal/moneyrequest"
 	"github.com/hieumai1507/hpay-backend/internal/offerguard"
 	"github.com/hieumai1507/hpay-backend/internal/org"
+	"github.com/hieumai1507/hpay-backend/internal/product"
 	"github.com/hieumai1507/hpay-backend/internal/qr"
 	"github.com/hieumai1507/hpay-backend/internal/recon"
 	"github.com/hieumai1507/hpay-backend/internal/reversal"
@@ -135,6 +136,11 @@ var errTable = []struct {
 	{approval.ErrSelfApproval, AppError{"ERR_SELF_APPROVAL", "cannot approve your own request", http.StatusForbidden}},
 	{recon.ErrAlreadyRan, AppError{"ERR_RECON_ALREADY_RAN", "reconciliation already ran for this date", http.StatusConflict}},
 	{recon.ErrRunNotFound, AppError{"ERR_RECON_NOT_FOUND", "reconciliation run not found", http.StatusNotFound}},
+	// admin catalog and workflow detail: unknown id (BUG-0025; codes as promised by api/openapi.yaml)
+	{product.ErrServiceNotFound, AppError{"ERR_SERVICE_NOT_FOUND", "service not found", http.StatusNotFound}},
+	{product.ErrOfferNotFound, AppError{"ERR_OFFER_NOT_FOUND", "offer not found", http.StatusNotFound}},
+	{product.ErrWorkflowNotFound, AppError{"ERR_WORKFLOW_NOT_FOUND", "workflow instance not found", http.StatusNotFound}},
+	{errAIKeyNotFound, AppError{"ERR_NOT_FOUND", "AI key not found", http.StatusNotFound}},
 	// F10 — mock bank callback
 	{wallet.ErrCallbackAmountMismatch, AppError{"ERR_CALLBACK_AMOUNT_MISMATCH", "callback amount does not match transaction", http.StatusUnprocessableEntity}},
 	{qr.ErrQRInvalid, AppError{"ERR_QR_INVALID", "invalid QR signature or payload", http.StatusBadRequest}},

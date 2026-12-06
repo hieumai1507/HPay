@@ -2,8 +2,10 @@ package product
 
 import (
 	"context"
+	"errors"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -14,6 +16,22 @@ import (
 type Service struct {
 	pool *pgxpool.Pool
 	q    *store.Queries
+}
+
+// Not-found answers of the admin catalog and workflow detail routes (api/openapi.yaml: 404 with these codes).
+// The sql no-rows error is translated here, so it never reaches the client as a 500 (BUG-0025).
+var (
+	ErrServiceNotFound  = errors.New("service not found")
+	ErrOfferNotFound    = errors.New("offer not found")
+	ErrWorkflowNotFound = errors.New("workflow instance not found")
+)
+
+// notFoundAs returns missing when err is the no-rows error and err unchanged otherwise.
+func notFoundAs(err, missing error) error {
+	if errors.Is(err, pgx.ErrNoRows) {
+		return missing
+	}
+	return err
 }
 
 func NewService(pool *pgxpool.Pool) *Service {
@@ -65,7 +83,11 @@ func (s *Service) ListServices(ctx context.Context, f listing.Filter) ([]store.S
 }
 
 func (s *Service) GetService(ctx context.Context, id uuid.UUID) (store.Service, error) {
-	return s.q.GetService(ctx, id)
+	srv, err := s.q.GetService(ctx, id)
+	if err != nil {
+		return store.Service{}, notFoundAs(err, ErrServiceNotFound)
+	}
+	return srv, nil
 }
 
 func (s *Service) CreateService(ctx context.Context, code, name, category string, priority string, channels []byte) (store.Service, error) {
@@ -86,10 +108,14 @@ func (s *Service) CreateService(ctx context.Context, code, name, category string
 }
 
 func (s *Service) UpdateServiceStatus(ctx context.Context, id uuid.UUID, status store.ServiceStatus) (store.Service, error) {
-	return s.q.UpdateServiceStatus(ctx, store.UpdateServiceStatusParams{
+	srv, err := s.q.UpdateServiceStatus(ctx, store.UpdateServiceStatusParams{
 		ID:     id,
 		Status: status,
 	})
+	if err != nil {
+		return store.Service{}, notFoundAs(err, ErrServiceNotFound)
+	}
+	return srv, nil
 }
 
 func (s *Service) ListOffers(ctx context.Context, f listing.Filter) ([]store.ListOffersRow, int64, error) {
@@ -125,7 +151,7 @@ type AuthTier struct {
 func (s *Service) GetOfferDetail(ctx context.Context, offerID uuid.UUID) (store.Offer, []OfferServiceDetail, error) {
 	off, err := s.q.GetOffer(ctx, offerID)
 	if err != nil {
-		return store.Offer{}, nil, err
+		return store.Offer{}, nil, notFoundAs(err, ErrOfferNotFound)
 	}
 	srvs, err := s.q.ListOfferServices(ctx, offerID)
 	if err != nil {
@@ -243,7 +269,7 @@ func (s *Service) ListWorkflowInstances(ctx context.Context, f listing.Filter, w
 func (s *Service) GetWorkflowInstanceDetail(ctx context.Context, id uuid.UUID) (store.GetWorkflowInstanceAdminRow, []store.ListStepExecutionsRow, error) {
 	inst, err := s.q.GetWorkflowInstanceAdmin(ctx, id)
 	if err != nil {
-		return store.GetWorkflowInstanceAdminRow{}, nil, err
+		return store.GetWorkflowInstanceAdminRow{}, nil, notFoundAs(err, ErrWorkflowNotFound)
 	}
 	steps, err := s.q.ListStepExecutions(ctx, id)
 	if err != nil {

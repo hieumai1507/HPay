@@ -1,16 +1,21 @@
 package api
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 
 	store "github.com/hieumai1507/hpay-backend/internal/store/gen"
 )
+
+// errAIKeyNotFound is the 404 of PUT /v1/admin/ai/keys/{id} for an unknown id (ERR_NOT_FOUND in api/openapi.yaml).
+var errAIKeyNotFound = errors.New("ai key not found")
 
 type createKeyReq struct {
 	Name     string `json:"name" binding:"required,max=100"`
@@ -62,6 +67,9 @@ func (h *AdminHandler) UpdateAIKey(c *gin.Context) {
 	// Fetch old key first to preserve values
 	oldKey, err := h.q.GetAIKey(c.Request.Context(), id)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = errAIKeyNotFound
+		}
 		respondErr(c, err)
 		return
 	}

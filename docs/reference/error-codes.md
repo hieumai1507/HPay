@@ -97,12 +97,13 @@ Wire format (all errors): `{"code": "ERR_...", "message": "...", "request_id": "
 | ERR_IDEMPOTENCY_KEY_REQUIRED | 400 | `RequireIdempotencyKey` (missing or longer than 64 chars); also `errTable` via wallet.ErrIdempotencyKeyRequired when a service is called without a key |
 | ERR_INVALID_CALLBACK_SECRET | 401 (per spec) | mockbank_handler.go |
 | ERR_KEY_NOT_FOUND | 404 | admin_ai.go (setting references unknown AI key) |
+| ERR_SERVICE_NOT_FOUND, ERR_OFFER_NOT_FOUND, ERR_WORKFLOW_NOT_FOUND, ERR_NOT_FOUND | 404 | product.ErrServiceNotFound, ErrOfferNotFound, ErrWorkflowNotFound; admin_ai.go errAIKeyNotFound (admin detail and update routes, unknown id) |
 | ERR_KEY_INACTIVE | 400 | admin_ai.go (setting references inactive key) |
 | ERR_INSUFFICIENT_BALANCE, ERR_FRAUD_BLOCKED, ERR_ACCOUNT_INACTIVE, ERR_TRANSFER_FAILED | n/a (field value) | transfer/service.go:198-204: terminal `error_code` in the timeline response of a failed or compensated workflow; not HTTP errors |
 
 ## In the OpenAPI spec but not emitted by the code
 
-`ERR_NOT_FOUND` (PUT /admin/ai/keys/{id}), `ERR_SERVICE_NOT_FOUND`, `ERR_OFFER_NOT_FOUND`, `ERR_WORKFLOW_NOT_FOUND`. No handler produces them; the unmapped not-found paths for those admin resources fall to the generic behavior (check `admin_handler.go`; `pgx.ErrNoRows` is handled specially only in `user_handler.go`).
+Nothing at the moment: `ERR_NOT_FOUND` (PUT /admin/ai/keys/{id}), `ERR_SERVICE_NOT_FOUND`, `ERR_OFFER_NOT_FOUND` and `ERR_WORKFLOW_NOT_FOUND` are emitted since BUG-0025 (404, through `product.Err*NotFound` and `errAIKeyNotFound` in `errTable`).
 
 ## Domain errors with no entry in errTable (generic 500 ERR_INTERNAL)
 
