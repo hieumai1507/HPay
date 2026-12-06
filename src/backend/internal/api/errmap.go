@@ -152,6 +152,11 @@ func respondErr(c *gin.Context, err error) {
 			return
 		}
 	}
+	// The cause goes to the server log through accessLog (never to the client); without it a 5xx
+	// could not be traced to what failed (BUG-0024).
+	if err != nil { // respondErr(nil) has always answered 500 (pinned by errmap_test.go); gin's Error panics on nil
+		_ = c.Error(err)
+	}
 	c.JSON(http.StatusInternalServerError, gin.H{"code": "ERR_INTERNAL", "message": "internal error", "request_id": c.GetString("request_id")})
 }
 
