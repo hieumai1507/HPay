@@ -102,7 +102,7 @@ User JWT (`router.go:151-156`): `GET /v1/org`, `POST /v1/org`, `POST /v1/org/:id
 - `Topup` is not reachable over HTTP in `router.go` as read.
 
 ## 11. Code map
-`internal/org/service.go`: CreateOrg 71, AddMember 143, CreatePolicy 196, CreatePolicyAsAdmin 209, createPolicy 216, Topup 278, CreateDisbursement 362, requireRole 449. Handlers `internal/api/org_handler.go`. Queries `store/queries/org.sql`, `approval.sql`.
+`internal/org/service.go`: CreateOrg, AddMember, CreatePolicy, CreatePolicyAsAdmin, createPolicy, Topup, CreateDisbursement (role, amount, active-org and replay checks, then `preflightDisbursement`, then the transaction that inserts the row and starts the workflow), `preflightDisbursement` (read-only and before the transaction: receiver and wallets, a policy could match, fee, soft balance check), requireRole. Handlers `internal/api/org_handler.go`. Queries `store/queries/org.sql`, `approval.sql`.
 
 ## 12. Open questions
 - Is there an admin flow to suspend an org (status not `active`)? Not found in `internal/org`.

@@ -137,7 +137,7 @@ User JWT (`router.go:107-108,128-135`): `POST /v1/money-requests` (`payer_phone,
 - QR: the signing secret is the shared storage `Signer` secret; tokens are not single-use and not bound to the caller (anyone holding a token within 10 min can use it as receiver).
 
 ## 11. Code map
-- `moneyrequest/service.go`: Create 53, CreateSplit 91, Pay 171, Decline 265, Cancel 277, DetailFor 327, Remind 350.
+- `moneyrequest/service.go`: Create, CreateSplit (with `splitShares` for the shares and `resolvePayers` for the payer lookup, both before the transaction), Pay (one row-locked transaction, kept whole on purpose; takes `offerguard.LockUserWindows` after the row lock, BUG-0021), Decline, Cancel, DetailFor, Remind.
 - `moneyrequest/split.go`: SplitEven 16, ValidateCustomSplit 39.
 - `moneyrequest/sweeper.go`: Run 23, ExpireDue 44.
 - `qr/qr.go`: Mint 60, Resolve 86, VerifyReceiverToken 135.

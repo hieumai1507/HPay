@@ -27,8 +27,8 @@ Dev server on 5173 and preview on 4173 both proxy `/v1` and `/healthz` to `http:
 | `queries/` | one TanStack Query hook module per backend area (`useKYCQueries`, `useFraudQueries`, `useWorkflowQueries`, `useServiceQueries`, `useOffersQueries`, `useOrgsQueries`, `useReconQueries`, `useAuditQueries`, `useApprovalQueries`, `useAIQueries`) and `common.ts` (query-string builder, `Paged<T>`) |
 | `stores/` | `admin.ts` (session + permissions), `toast.ts` |
 | `components/table/` | `DataTable`, `DataTablePagination` (TanStack Table) |
-| `hooks/` | `useTableQueryState` (pagination/sorting to query params) |
-| `ui/` | Layout, Sidebar, Topbar, Modal, Badge, Button, Input, Table, Tabs, Timeline, BarChart, Toasts, Logo |
+| `hooks/` | `useTableQueryState` (pagination/sorting to query params) and `pageCountFor(total, pageSize)` (page count of a server-paged table, at least 1) |
+| `ui/` | Layout, Sidebar, Topbar, Modal, Badge (+ `StatusBadge`: a page keeps a `status -> {tone, label}` table, unknown values show raw in neutral), Button, Input, Table, Tabs, Timeline, Toasts, Logo |
 
 ## Routing and guards (`router.tsx`)
 
