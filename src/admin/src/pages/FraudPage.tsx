@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-table';
 import { useFraudFlags, useResolveFraudFlag, type FraudFlagItem } from '@/queries';
 import { ResolveDialog } from '@/features/fraud/ResolveDialog';
-import { Badge, ErrorNotice } from '@/ui';
+import { Badge, ErrorNotice, StatusBadge, type StatusStyle } from '@/ui';
 import { ACTION_PERMISSION, NO_PERMISSION_REASON } from '@/lib/access';
 import { formatUsd } from '@/lib/money';
 import { useAdminStore } from '@/stores/admin';
@@ -344,15 +344,12 @@ function calculateAge(isoString: string): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
+const FRAUD_STATUS: Record<string, StatusStyle> = {
+  open: { tone: 'warning', label: 'Open' },
+  cleared: { tone: 'success', label: 'Cleared' },
+  confirmed: { tone: 'danger', label: 'Blocked' },
+};
+
 function renderStatusBadge(status: FraudFlagItem['status']) {
-  switch (status) {
-    case 'open':
-      return <Badge tone="warning">Open</Badge>;
-    case 'cleared':
-      return <Badge tone="success">Cleared</Badge>;
-    case 'confirmed':
-      return <Badge tone="danger">Blocked</Badge>;
-    default:
-      return <Badge tone="neutral">{status}</Badge>;
-  }
+  return <StatusBadge status={status} styles={FRAUD_STATUS} />;
 }

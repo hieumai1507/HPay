@@ -10,6 +10,28 @@ const toneClasses: Record<BadgeTone, string> = {
   neutral: 'bg-slate-100 text-slate-600 border-slate-200',
 };
 
+export interface StatusStyle {
+  tone: BadgeTone;
+  label: string;
+}
+
+/**
+ * A badge for a status value, looked up in the page's own table. A status the table does not know
+ * shows `fallback` when given, otherwise the raw value in the neutral tone.
+ */
+export function StatusBadge({
+  status,
+  styles,
+  fallback,
+}: {
+  status: string;
+  styles: Record<string, StatusStyle>;
+  fallback?: StatusStyle;
+}) {
+  const style = Object.hasOwn(styles, status) ? styles[status] : (fallback ?? { tone: 'neutral', label: status });
+  return <Badge tone={style.tone}>{style.label}</Badge>;
+}
+
 export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {
   return (
     <span

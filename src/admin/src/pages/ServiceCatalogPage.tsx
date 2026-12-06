@@ -8,7 +8,7 @@ import { useServices, useUpdateServiceStatus, type ServiceItem } from '@/queries
 import { ACTION_PERMISSION, NO_PERMISSION_REASON } from '@/lib/access';
 import { useAdminStore } from '@/stores/admin';
 import { ServicePipelineModal } from '@/features/services/ServicePipelineModal';
-import { Badge, ErrorNotice, Modal, NotAvailableNote } from '@/ui';
+import { Badge, ErrorNotice, Modal, NotAvailableNote, StatusBadge, type StatusStyle } from '@/ui';
 import { DataTable } from '@/components/table/DataTable';
 import { pageCountFor, useTableQueryState } from '@/hooks/useTableQueryState';
 
@@ -322,14 +322,12 @@ export default function ServiceCatalogPage() {
   );
 }
 
+const SERVICE_STATUS: Record<string, StatusStyle> = {
+  active: { tone: 'success', label: 'Active' },
+  maintenance: { tone: 'warning', label: 'Maintenance' },
+};
+const SERVICE_STATUS_FALLBACK: StatusStyle = { tone: 'neutral', label: 'Disabled' }; // 'disabled' and anything unknown
+
 function renderStatusBadge(status: ServiceItem['status']) {
-  switch (status) {
-    case 'active':
-      return <Badge tone="success">Active</Badge>;
-    case 'maintenance':
-      return <Badge tone="warning">Maintenance</Badge>;
-    case 'disabled':
-    default:
-      return <Badge tone="neutral">Disabled</Badge>;
-  }
+  return <StatusBadge status={status} styles={SERVICE_STATUS} fallback={SERVICE_STATUS_FALLBACK} />;
 }

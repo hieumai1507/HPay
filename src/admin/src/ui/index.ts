@@ -1,7 +1,7 @@
-export { Badge } from './Badge';
+export { Badge, StatusBadge } from './Badge';
 export { Tabs } from './Tabs';
 export { Toasts } from './Toasts';
-export type { BadgeTone } from './Badge';
+export type { BadgeTone, StatusStyle } from './Badge';
 export { Button } from './Button';
 export { ErrorNotice, NotAvailableNote } from './ErrorNotice';
 export { Input } from './Input';
