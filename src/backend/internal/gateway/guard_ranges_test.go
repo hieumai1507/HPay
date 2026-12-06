@@ -38,18 +38,18 @@ func TestIsBlockedIP_NonPublicRangesBeyondRFC1918(t *testing.T) {
 // The ranges next to the new ones stay reachable: blocking too much would break real webhooks.
 func TestIsBlockedIP_NeighboursOfTheNewRangesStayPublic(t *testing.T) {
 	public := []string{
-		"1.0.0.1",          // just above 0.0.0.0/8
-		"192.0.1.1",        // between 192.0.0.0/24 and 192.0.2.0/24
-		"192.0.3.1",        // above TEST-NET-1
-		"198.17.255.255",   // just below 198.18.0.0/15
-		"198.20.0.1",       // just above 198.18.0.0/15
-		"198.51.99.1",      // below TEST-NET-2
-		"198.51.101.1",     // above TEST-NET-2
-		"203.0.112.1",      // below TEST-NET-3
-		"203.0.114.1",      // above TEST-NET-3
-		"223.255.255.255",  // last unicast address below the multicast block
-		"2001:4860::8888",  // a real public IPv6 address
-		"2001:db9::1",      // just above 2001:db8::/32
+		"1.0.0.1",         // just above 0.0.0.0/8
+		"192.0.1.1",       // between 192.0.0.0/24 and 192.0.2.0/24
+		"192.0.3.1",       // above TEST-NET-1
+		"198.17.255.255",  // just below 198.18.0.0/15
+		"198.20.0.1",      // just above 198.18.0.0/15
+		"198.51.99.1",     // below TEST-NET-2
+		"198.51.101.1",    // above TEST-NET-2
+		"203.0.112.1",     // below TEST-NET-3
+		"203.0.114.1",     // above TEST-NET-3
+		"223.255.255.255", // last unicast address below the multicast block
+		"2001:4860::8888", // a real public IPv6 address
+		"2001:db9::1",     // just above 2001:db8::/32
 		"2606:4700:4700::1111",
 	}
 	for _, s := range public {
