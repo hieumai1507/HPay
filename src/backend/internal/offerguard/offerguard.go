@@ -83,7 +83,11 @@ func (g *Guard) Check(ctx context.Context, userID uuid.UUID, serviceCode string,
 	if err := g.checkWindows(ctx, lim, userID, txnType, amount); err != nil {
 		return Decision{}, err
 	}
-	return Decision{OfferServiceID: lim.ID, AuthMethod: g.authFor(ctx, lim.ID, amount)}, nil
+	method, err := g.authFor(ctx, lim.ID, amount)
+	if err != nil {
+		return Decision{}, err
+	}
+	return Decision{OfferServiceID: lim.ID, AuthMethod: method}, nil
 }
 
 // CheckWindows re-runs the offer rules that can change while a request waits for its credential:
@@ -254,11 +258,16 @@ func (g *Guard) volumeSince(ctx context.Context, userID uuid.UUID, txnType store
 }
 
 // authFor picks the matrix tier covering amount (G3 — configured in DB, not
-// hardcoded thresholds). Falls back to pin when no matrix row is configured.
-func (g *Guard) authFor(ctx context.Context, offerServiceID uuid.UUID, amount int64) string {
+// hardcoded thresholds). Falls back to pin when no matrix row is configured. A matrix that cannot be
+// READ is an error, never a fallback: answering "pin" there would lower an otp or 2fa requirement
+// whenever the database hiccups (BUG-0022).
+func (g *Guard) authFor(ctx context.Context, offerServiceID uuid.UUID, amount int64) (string, error) {
 	rows, err := g.q.ListAuthMatrix(ctx, offerServiceID)
-	if err != nil || len(rows) == 0 {
-		return "pin"
+	if err != nil {
+		return "", err
+	}
+	if len(rows) == 0 {
+		return "pin", nil
 	}
 	for _, r := range rows {
 		if amount < r.MinAmount {
@@ -267,8 +276,8 @@ func (g *Guard) authFor(ctx context.Context, offerServiceID uuid.UUID, amount in
 		if r.MaxAmount.Valid && amount >= r.MaxAmount.Int64 {
 			continue
 		}
-		return string(r.AuthMethod)
+		return string(r.AuthMethod), nil
 	}
 	// Amount above every configured ceiling — use the strictest (highest) tier.
-	return string(rows[len(rows)-1].AuthMethod)
+	return string(rows[len(rows)-1].AuthMethod), nil
 }
