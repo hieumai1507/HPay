@@ -20,6 +20,36 @@ Keep every load test in `src/backend/test/loadtest/` behind the `loadtest` tag, 
 | L8 | Optional scheduled or manual GitHub workflow (`workflow_dispatch`) that runs the load test and uploads the numbers | Numbers are noisy on a laptop; a fixed runner is better |
 | L9 | Repeat each before/after load run 3 times and report the median | One run per column is not reliable |
 
+## Money-path architecture review (added 2026-12-18, not scheduled)
+
+Source: a read of `ledger/ledger.go`, `workflow/handlers/handlers.go`, `transfer/service.go` and the outbox/workflow sections of `docs/audit/AUDIT-REPORT.md`, compared with a Go payments course (Wallet writes the ledger in one DB transaction, Saga only between services with separate DBs). The ledger core (ordered wallet locks, `(transaction, kind)` posting guard, overdraft check, idempotency) is sound and is not on this list. Items marked "recheck" come from the audit report and were not re-verified against current code. Anything that changes P2P settlement needs an ADR first (`hpay-feature`).
+
+| # | Item | Why |
+|---|------|-----|
+| A1 | Outbox: add `attempts` and `last_error`, a dead-letter state or table, and an alert on it (recheck audit "Outbox", `outbox/relay.go`, migration 000003:69-78) | A poison event blocks the head of the queue; there is no dead-letter |
+| A2 | Outbox relay: align the pending index with the query order (index on `available_at`, query `ORDER BY id`) (recheck) | Index does not match the query |
+| A3 | `workflow/consumer.go`: replace `time.Sleep(1s)` with a `select` on `ctx.Done()` (recheck) | Shutdown and cancellation wait on a sleep |
+| A4 | ADR: synchronous fast path for `P2P_TRANSFER` (and the DB-only strategies `user_to_user`, `user_to_vault`): `ledger.Post` and `status = completed` in one DB transaction at confirm; keep the engine for services with external calls, maker-checker or manual steps. Look first at the "sync topup" path hinted at in `transfer.TimelineFor` | Today settlement is 4-5 async hops (outbox, Redis, worker) for a write that is one Postgres transaction |
+| A5 | Fold `CONFIRM` (`Confirmer`, `handlers.go`) into `MOVE_FUNDS`, or set `completed` inside the posting transaction | Funds can be moved while the transaction is not yet `completed`; the gap needs compensation logic that one transaction would not |
+| A6 | Redis or broker outage: the transaction stays `processing` until the relay catches up and the client only polls `/timeline`. Add a metric and alert for oldest unpublished outbox row and for stuck instances, and a user-facing "still processing" state in mobile | Outbox keeps the data safe, but the user sees a stalled payment; related: `docs/guides/debug-a-stuck-transaction.md` |
+| A7 | Reduce balance pre-checks: request (`transfer/service.go`), `VALIDATE` and `MOVE_FUNDS` all read the balance; keep the first for UX and the last for truth, drop or merge the middle one | Three reads for one decision; only the last is authoritative |
+| A8 | Move PIN attempt counters (`pin_failed_attempts`, `pin_locked_until`) off the hot `users` row into a per-user table such as `user_pin`, like `user_totp` | Every wrong PIN updates the same row that login and profile read; relevant under load (see L5) |
+| A9 | Optional: PIN history (no reuse of the last N PINs) | Only if product wants it; today there is a reset cooling period but no history |
+| A10 | Optional: hold, capture, release for external payouts (`TOPUP_BANK`, `ORG_DISBURSEMENT`) instead of debit-then-refund | Reserved funds make compensation a release, not a mirrored posting |
+| A11 | Tie the result of L2 (workflow p50 67 s) to A4 and A6: profile first, then decide how much of the engine stays on the money path | Evidence for or against A4 |
+
+## Backend code-quality review (added 2026-12-18, not scheduled)
+
+Source: a read of `ledger/ledger.go` and `transfer/service.go`. Verdict: ledger core is sound (ordered locks, posting guard, int64 amounts, append-only entries, idempotency with race handling). Tests were not run and other modules (workflow, outbox, auth) were not read in this pass. Small enhancements only; none changes settlement.
+
+| # | Item | Why |
+|---|------|-----|
+| Q1 | Split `transfer/service.go` (28 KB: transfer, timeline, fee preview, per-service strategy dispatch) into files by concern (`transfer.go`, `timeline.go`, `dispatch.go`) | One file carries four jobs; hard to review |
+| Q2 | `failureCode` (`transfer/service.go`) matches stored step errors with `strings.Contains` on message text. Store a typed error code on the step execution and map from it | Rewording an error silently turns `ERR_INSUFFICIENT_BALANCE` into `ERR_TRANSFER_FAILED` |
+| Q3 | `NewService` reads `os.Getenv("ENGINE_DYNAMIC_DISPATCH")` directly. Move it into `Config` like `OfferGuardEnabled`, with the same refuse-off-outside-dev guard | Config read in two styles; env read hidden in a constructor |
+| Q4 | `ledger.PostWithQueries` inserts one entry per leg in a loop. Batch insert (`CopyFrom` or `unnest`) if postings with many legs appear | Only matters for multi-leg postings; ignore for 2-3 legs |
+| Q5 | Run the full backend test suite and the load test, and read `workflow/`, `outbox/`, `auth/` in the same depth, then extend this section | Verdict above covers two files only |
+
 ## Found by the review of the US-dollar change (2026-11-26, not fixed)
 
 Fixed the same day: the split-bill screen crash on a total below one cent per person (HIGH), the per-transaction limit test at 40,001 cents, the wrong "$400.00/day" copy in the mobile KYC and onboarding screens (now $5,000.00, the seeded L1 daily limit), and the raw cents in the fraud AMOUNT_SPIKE text. These remain:
