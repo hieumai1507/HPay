@@ -72,6 +72,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   // transaction PIN (ADR-0016)
   ERR_PIN_WEAK: 'This PIN is too easy to guess. Use 6 digits with no repeats and no sequences.',
   ERR_PIN_NOT_SET: 'You have not set a PIN yet. Please set a PIN first.',
+  ERR_PIN_ALREADY_SET: 'A PIN is already set. Change it with your current PIN, or use "Forgot PIN" if you do not remember it.',
   ERR_PIN_INCORRECT: 'Incorrect PIN.',
   ERR_PIN_LOCKED: 'Your PIN is locked for 15 minutes after too many incorrect attempts.',
   ERR_PIN_COOLING: 'You recently reset your PIN. For 24 hours, PIN payments are limited to $100.00.',
