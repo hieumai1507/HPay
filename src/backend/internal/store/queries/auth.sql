@@ -71,6 +71,13 @@ UPDATE users
 SET pin_hash = $2, pin_failed_attempts = 0, pin_locked_until = NULL, updated_at = now()
 WHERE id = $1;
 
+-- name: SetFirstUserPIN :execrows
+-- The FIRST PIN only (BUG-0026): the guard is in the UPDATE, so two concurrent first-sets cannot both win and a
+-- PIN that already exists is never replaced here. 0 rows means a PIN is already set (or the user does not exist).
+UPDATE users
+SET pin_hash = $2, pin_failed_attempts = 0, pin_locked_until = NULL, updated_at = now()
+WHERE id = $1 AND (pin_hash IS NULL OR pin_hash = '');
+
 -- name: RehashUserPIN :execrows
 -- ADR-0018: storage upgrade after a successful verification. Guarded by the hash that was verified,
 -- so a PIN change or reset that happened meanwhile is never overwritten. Touches no counter, no
