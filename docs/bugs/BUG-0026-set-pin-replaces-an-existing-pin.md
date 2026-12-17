@@ -46,8 +46,16 @@ counts as no PIN, the same rule `VerifyPIN` uses.
 first, then already-set, with the audit row and no PIN in it; an empty hash still allows the first set; four concurrent first-sets
 have exactly one winner (red before: 4 succeeded). Test cases: `docs/bugs/BUG-0026-testcases.json`. The error table golden gained one
 row and the OpenAPI file documents the 409. Performance: not affected (one UPDATE, as before).
-Mobile: `ERR_PIN_ALREADY_SET` has user-facing copy (the error-copy contract test requires it); the set-PIN screen is only offered when
-no PIN exists, so a user normally never sees it.
+Mobile: `ERR_PIN_ALREADY_SET` has user-facing copy (the error-copy contract test requires it). The independent review found that the account screen
+always shows "Set PIN" and the app has no screen that calls `PATCH /v1/me/pin`, so before this fix a user WITH a PIN changed it through "Set PIN"
+(which was the bug). After it they would hit a dead end. The set-PIN screen therefore shows the message and a "Change or reset PIN" button
+(`set-pin.test.tsx`, 2 tests). A real change-PIN screen (current PIN + new PIN, `PATCH`) does not exist yet: see Open below.
+
+## Open (found by the review, not fixed here)
+- The app has no change-PIN screen; a user who remembers the PIN can only use the SMS reset (3 per hour, then a 24 h $100 cap, and 503 where no delivery provider is configured). A `has_pin` field on `/v1/users/me` plus a `PATCH` screen would fix it.
+- `ChangePIN` verifies the current PIN and then updates by id only, so an operator `ClearUserPIN` that lands in between can be undone (low, needs the current PIN).
+- `SetFirstUserPIN` does not start the post-reset cooling period; the step-up password has no lockout of its own (10/min per user, shared by PUT and PATCH).
+- The `pin.set` audit row is written outside the UPDATE transaction and its error is ignored.
 
 ## How to recognize this again
 - A "create" endpoint backed by an unconditional UPDATE, guarded only by a comment.
