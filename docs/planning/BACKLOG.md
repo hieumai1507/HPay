@@ -85,8 +85,16 @@ Fixed the same day: the split-bill screen crash on a total below one cent per pe
 | R2 | Mobile `parseAmountToBigInt` has no maximum on the money-request and transfer-amount screens (`requests/create.tsx`, `requests/split.tsx`, `transfer/amount.tsx`); a huge number is sent and the server refuses it with a generic error | AC-4 says over-maximum is rejected in the app |
 | R3 | `formatAmountWhileTyping` turns a pasted `1.234.567` into `1.23` silently; AC-3 says it is rejected with a message | A user pasting a Vietnamese-formatted number gets $1.23 |
 | R4 | Raw cents without a unit in the recon Excel detail JSON (`recon/xlsx.go`) and in the text sent to the LLM summary (`recon/recon.go:217`) | Reads as dollars |
-| R5 | `fee.Calc` has no overflow check on `amount * percent_bp`, and `FeePreview` has no upper bound on `amount` (latent: the seeded p2p policy has 0 bp) | A huge amount wraps negative |
+| R5 | `fee.Calc` has no overflow check on `amount * percent_bp`, and `FeePreview` has no upper bound on `amount` (latent: the seeded p2p policy has 0 bp) | A huge amount wraps negative | **Partly fixed by BUG-0028 (2026-12-20):** `fee.Calc` saturates and `fee.Service.For` refuses an amount whose total does not fit; the upper bound in the HTTP layer (see B1) and the `FeePreview` bound remain
 | R6 | The load test now sends 40 to 399 cent amounts against a 10,000 cent daily cap, so most requests are refused by the daily limit and the integrity check runs under lighter load than before | Use larger amounts or an L1 sender so the test keeps its pressure |
 | R7 | Stale comments and messages: `offer_limits_test.go` ("2.5M", "3M"), `limit_window_race_test.go` ("2.5M", "1,249,500"), `wallet/currency_test.go` ignores a `WalkDir` error and only finds double-quoted literals | Misleading on failure |
 | R8 | Stale non-code references: `.claude/skills/hpay-backend-recipes/references/seed-demo-data.md` (12,450,000), `hpay-qa-testcases/scripts/generate_test_cases.py` (all dong), onboarding mock balances vs the seed, `openapi.yaml` stays at version 0.10.0 and several amount fields have no "cents" note | Drift |
 | R9 | No component test of mobile `AmountDisplay`; admin e2e has no money assertion | Display is covered only by unit tests |
+
+## Found by the BUG-0028 review (2026-12-20)
+
+| # | Item | Why |
+|---|------|-----|
+| B1 | Upper bound on money amounts in the HTTP layer (`binding:"...,lte=..."` on `engineRequestReq.Amount`, the money-request and org bodies, `GET /fees/preview?amount=`); then every place that builds `amount + fee` can rely on it. Constitution C-01 asks for it | `fee.Service.For` now refuses a total that overflows, but an amount of 9e18 should be a 400 at the door, not reach the service |
+| B2 | `workflow/handlers/handlers.go:124`: add `ledger.ErrInvalidLeg`, `ErrUnbalanced` and `ErrSelfTransfer` to the TERMINAL errors of `MOVE_FUNDS`; today they become `RetryableError` although they can never succeed on retry | A deterministic error is retried until the step gives up |
+| B3 | Mobile and admin: show `ERR_AMOUNT_TOO_LARGE` next to the amount field instead of a generic error, once B1 exists | Better message |
