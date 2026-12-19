@@ -37,7 +37,7 @@ The ledger owns the only code path that changes a wallet balance: `ledger.Post`.
 |----|------|--------------------------|------|
 | BR-LED-01 | A posting needs at least 2 legs. | `ledger.go:ValidateLegs` (36-38) | `TestValidateLegs` ("single leg") |
 | BR-LED-02 | Every leg amount must be > 0 and the wallet id non-nil. | `ledger.go:ValidateLegs` (42-47); DB `ledger_entries.amount CHECK (amount > 0)` (000002:74) | `TestValidateLegs` ("zero amount", "negative amount") |
-| BR-LED-03 | Sum of debit legs must equal sum of credit legs. | `ledger.go:ValidateLegs` (58-60) | `TestValidateLegs` ("unbalanced") |
+| BR-LED-03 | Sum of debit legs must equal sum of credit legs; a side whose sum does not fit in int64 is refused as `ErrInvalidLeg` after the per-leg checks (BUG-0028). | `ledger.go:ValidateLegs` (58-60) | `TestValidateLegs` ("unbalanced") |
 | BR-LED-04 | A posting must involve at least 2 distinct wallets (no self-transfer). | `ledger.go:ValidateLegs` (61-63) | `TestEdge_E14_SelfTransferRejected` |
 | BR-LED-05 | A leg direction other than debit/credit is invalid. | `ledger.go:ValidateLegs` (53-54); enum `entry_direction` (000002:12) | none |
 | BR-LED-06 | All wallets of a posting are locked in ONE query ordered by id (`FOR UPDATE`), so concurrent postings cannot deadlock. | `queries/wallets.sql:GetWalletsForUpdate` (`ORDER BY id FOR UPDATE`); `ledger.go:uniqueSortedIDs` (144-155), `PostWithQueries` (82-85) | `TestEdge_E03_CrossTransferNoDeadlock` |

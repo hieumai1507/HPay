@@ -84,17 +84,17 @@ func TestValidateLegs_AcceptedShapes(t *testing.T) {
 	}
 }
 
-// FINDING, recorded as-is: the debit and credit sums are plain int64 additions, so two legs of
-// MaxInt64 on each side wrap to the same negative number and the posting passes ValidateLegs as
-// "balanced". Today the database stops it later (ledger_postings.total_amount > 0, see the
-// integration test), but ValidateLegs itself has no overflow check (constitution C-01 asks for one).
-func TestValidateLegs_Int64OverflowWrapsAndIsAccepted(t *testing.T) {
+// BUG-0028 (was a recorded FINDING): the debit and credit sums were plain int64 additions, so two legs of
+// MaxInt64 on each side wrapped to the same negative number and the posting passed ValidateLegs as "balanced"
+// (the database check on ledger_postings.total_amount stopped it later). ValidateLegs now refuses it itself;
+// see validate_legs_overflow_test.go for the full set of cases.
+func TestValidateLegs_Int64OverflowIsRefused(t *testing.T) {
 	a, b, c, d := uuid.New(), uuid.New(), uuid.New(), uuid.New()
 	legs := []Leg{
 		{a, store.EntryDirectionDebit, math.MaxInt64}, {b, store.EntryDirectionDebit, math.MaxInt64},
 		{c, store.EntryDirectionCredit, math.MaxInt64}, {d, store.EntryDirectionCredit, math.MaxInt64},
 	}
-	if err := ValidateLegs(legs); err != nil {
-		t.Fatalf("err = %v; ValidateLegs used to accept wrapped sums. If an overflow check was added on purpose, update this test, the integration test and the plan", err)
+	if err := ValidateLegs(legs); !errors.Is(err, ErrInvalidLeg) {
+		t.Fatalf("err = %v, want ErrInvalidLeg", err)
 	}
 }

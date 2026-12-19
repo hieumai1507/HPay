@@ -8,6 +8,7 @@ import (
 
 	"github.com/hieumai1507/hpay-backend/internal/approval"
 	"github.com/hieumai1507/hpay-backend/internal/auth"
+	"github.com/hieumai1507/hpay-backend/internal/fee"
 	"github.com/hieumai1507/hpay-backend/internal/fraud"
 	"github.com/hieumai1507/hpay-backend/internal/kyc"
 	"github.com/hieumai1507/hpay-backend/internal/ledger"
@@ -66,6 +67,7 @@ var errTable = []struct {
 	{auth.ErrOTPMaxAttempts, AppError{"ERR_OTP_MAX_ATTEMPTS", "otp attempts exhausted", http.StatusBadRequest}},
 	{auth.ErrOTPMismatch, AppError{"ERR_OTP_INVALID", "otp code invalid", http.StatusBadRequest}},
 	{wallet.ErrAmountInvalid, AppError{"ERR_AMOUNT_INVALID", "amount must be positive", http.StatusBadRequest}},
+	{fee.ErrAmountTooLarge, AppError{"ERR_AMOUNT_TOO_LARGE", "amount is too large", http.StatusBadRequest}},
 	{wallet.ErrLimitExceeded, AppError{"ERR_LIMIT_EXCEEDED", "amount exceeds your kyc tier limit", http.StatusBadRequest}},
 	{wallet.ErrWalletNotFound, AppError{"ERR_WALLET_NOT_FOUND", "wallet not found", http.StatusNotFound}},
 	{wallet.ErrTxnNotFound, AppError{"ERR_TXN_NOT_FOUND", "transaction not found", http.StatusNotFound}},
