@@ -141,10 +141,10 @@ func NewRouter(d Deps) *gin.Engine {
 		me.POST("/me/totp/confirm", RateLimitUser(d.Redis, 10, time.Minute), pinH.TOTPConfirm)
 		me.GET("/me/totp", pinH.TOTPStatus)
 		engineH := NewTransactionEngineHandler(transferSvc, d.Cfg)
-		me.POST("/transactions/request", RequireIdempotencyKey(), engineH.RequestTransaction)
+		me.POST("/transactions/request", RateLimitUser(d.Redis, 30, time.Minute), RequireIdempotencyKey(), engineH.RequestTransaction)
 		me.POST("/transactions/confirm", RateLimitUser(d.Redis, 20, time.Minute), engineH.ConfirmTransaction)
 		me.POST("/transactions/challenge", RateLimitUser(d.Redis, 10, time.Minute), engineH.ChallengeTransaction)
-		me.POST("/transactions/verify", engineH.VerifyTransaction)
+		me.POST("/transactions/verify", RateLimitUser(d.Redis, 20, time.Minute), engineH.VerifyTransaction)
 
 		// Vaults: metadata only — money moves via the engine (VAULT_SAVINGS).
 		vaultH := NewVaultHandler(vault.New(d.Pool))

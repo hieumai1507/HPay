@@ -3,9 +3,9 @@
 Every bug fixed in this repository gets one file `BUG-NNNN-<slug>.md` here (template: `../_templates/bug-record.md`), created in the same change that fixes it. `hpay-bugfix` searches this ledger before debugging and writes to it after fixing.
 
 Rules
-- Numbers are sequential and never reused. Next free number: **BUG-0027** (BUG-0010 and BUG-0011 were taken by parallel work; check the folder before using it).
+- Numbers are sequential and never reused. Next free number: **BUG-0028** (BUG-0010 and BUG-0011 were taken by parallel work; check the folder before using it).
 - Never delete a record. If a fix was wrong, add a new record and link it in `related`.
-- Reuse tags. Tag vocabulary so far: `idempotency`, `race`, `replay`, `authz`, `idor`, `config`, `env-guard`, `migration`, `constraint`, `money-math`, `state-machine`, `outbox`, `workflow`, `frontend-money`, `session`, `upload`, `ssrf`, `observability`, `error-mapping`, `docs-drift`, `test-infra`.
+- Reuse tags. Tag vocabulary so far: `idempotency`, `race`, `replay`, `authz`, `idor`, `config`, `env-guard`, `migration`, `constraint`, `money-math`, `state-machine`, `outbox`, `workflow`, `frontend-money`, `session`, `upload`, `ssrf`, `observability`, `error-mapping`, `rate-limit`, `docs-drift`, `test-infra`.
 - Audit findings (`../audit/AUDIT-REPORT.md`) become bug records when they are reproduced and fixed. A finding that cannot be reproduced gets a record with status `cannot-reproduce` and the evidence.
 
 ## Index
@@ -32,3 +32,4 @@ Rules
 | [BUG-0024](BUG-0024-unmapped-500-leaves-no-cause-in-the-log.md) | fixed | medium | backend/api | observability | An unmapped error becomes a bare 500 and its cause is written nowhere | review of BUG-0022 |
 | [BUG-0025](BUG-0025-admin-unknown-id-answers-500-instead-of-404.md) | fixed | low | backend/api | error-mapping | Admin routes answer 500 for an unknown service, offer, workflow instance or AI key id instead of the documented 404 | refactor audit |
 | [BUG-0026](BUG-0026-set-pin-replaces-an-existing-pin.md) | fixed | high | backend/auth | authz, race | PUT /v1/me/pin ("set the first PIN") replaces an existing PIN when given only the account password | refactor audit |
+| [BUG-0027](BUG-0027-engine-request-and-verify-have-no-rate-limit.md) | fixed | medium | backend/api | rate-limit | POST /v1/transactions/request and /verify have no rate limit (confirm and challenge next to them do) | BE-H8 |
