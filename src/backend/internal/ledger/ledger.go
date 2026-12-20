@@ -54,6 +54,7 @@ func ValidateLegs(legs []Leg) error {
 		return fmt.Errorf("%w: need at least 2 legs, got %d", ErrInvalidLeg, len(legs))
 	}
 	var debit, credit int64
+	overflow := false
 	wallets := map[uuid.UUID]bool{}
 	for _, l := range legs {
 		if l.Amount <= 0 {
@@ -65,12 +66,23 @@ func ValidateLegs(legs []Leg) error {
 		switch l.Direction {
 		case store.EntryDirectionDebit:
 			debit += l.Amount
+			if debit < 0 { // amounts are positive, so a negative sum means the addition wrapped
+				overflow = true
+			}
 		case store.EntryDirectionCredit:
 			credit += l.Amount
+			if credit < 0 {
+				overflow = true
+			}
 		default:
 			return fmt.Errorf("%w: unknown direction %q", ErrInvalidLeg, l.Direction)
 		}
 		wallets[l.WalletID] = true
+	}
+	// Checked after the per-leg checks so their order is unchanged. Without it two sides that wrap to the same
+	// negative number passed as balanced and only the database check on ledger_postings stopped the posting (BUG-0028).
+	if overflow {
+		return fmt.Errorf("%w: a side's total overflows int64", ErrInvalidLeg)
 	}
 	if debit != credit {
 		return fmt.Errorf("%w: debit=%d credit=%d", ErrUnbalanced, debit, credit)

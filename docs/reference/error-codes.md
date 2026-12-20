@@ -28,6 +28,7 @@ Wire format (all errors): `{"code": "ERR_...", "message": "...", "request_id": "
 | ERR_OTP_MAX_ATTEMPTS | 400 | OTP attempts exhausted | auth.ErrOTPMaxAttempts |
 | ERR_OTP_INVALID | 400 | OTP code wrong | auth.ErrOTPMismatch |
 | ERR_AMOUNT_INVALID | 400 | Amount not positive | wallet.ErrAmountInvalid |
+| ERR_AMOUNT_TOO_LARGE | 400 | the amount plus its fee does not fit in a 64-bit integer; refused by `fee.Service.For` before any row is written (BUG-0028) | fee.ErrAmountTooLarge |
 | ERR_LIMIT_EXCEEDED | 400 | Above the org per-transaction cap (org topup and disbursement only; personal limits come from the offer: `ERR_LIMIT_PER_TXN`, `ERR_LIMIT_DAILY`, `ERR_LIMIT_MONTHLY`) | wallet.ErrLimitExceeded |
 | ERR_OFFER_INACTIVE | 403 | The user's offer is inactive; it does not fall back to another offer | offerguard.ErrOfferInactive |
 | ERR_WALLET_NOT_FOUND | 404 | Wallet not found | wallet.ErrWalletNotFound |

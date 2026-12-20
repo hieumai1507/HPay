@@ -21,7 +21,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/hieumai1507/hpay-backend/internal/ledger"
@@ -406,10 +405,10 @@ func TestPostContract_PostNeverCommitsOrRollsBack(t *testing.T) {
 	}
 }
 
-// FINDING, recorded as-is: legs whose int64 sums wrap pass ValidateLegs; the posting then fails
-// at the database (ledger_postings.total_amount must be positive) with a raw constraint error,
-// not a ledger sentinel, and changes nothing.
-func TestPostContract_WrappedSumsAreStoppedByTheDatabaseCheck(t *testing.T) {
+// BUG-0028 (was a recorded FINDING): legs whose int64 sums wrap used to pass ValidateLegs and fail at the
+// database (ledger_postings.total_amount must be positive) with a raw constraint error. ValidateLegs now
+// refuses them first with ErrInvalidLeg; the posting changes nothing either way.
+func TestPostContract_WrappedSumsAreRefusedByValidateLegsBeforeAnythingIsWritten(t *testing.T) {
 	f := newFixture(t)
 	_, c := testutil.NewUserWithWallet(t, f.pool)
 	_, d := testutil.NewUserWithWallet(t, f.pool)
@@ -419,12 +418,14 @@ func TestPostContract_WrappedSumsAreStoppedByTheDatabaseCheck(t *testing.T) {
 	err := postKind(t, f.pool, txn, ledger.KindForward, []ledger.Leg{
 		debit(f.sender, max), debit(f.receiver, max), credit(c, max), credit(d, max),
 	})
-	var pgErr *pgconn.PgError
-	if !errors.As(err, &pgErr) || pgErr.Code != "23514" {
-		t.Fatalf("err = %v, want a check_violation (23514) from ledger_postings", err)
+	if !errors.Is(err, ledger.ErrInvalidLeg) {
+		t.Fatalf("err = %v, want ledger.ErrInvalidLeg (a leg sum that overflows int64)", err)
 	}
 	if got := testutil.WalletBalance(t, f.pool, f.sender); got != 1_000 {
 		t.Fatalf("sender balance = %d, want 1000", got)
+	}
+	if n := guardRows(t, f.pool, txn); n != 0 {
+		t.Fatalf("%d guard row(s) after the refusal, want 0 (nothing was claimed)", n)
 	}
 	if n := entryCount(t, f.pool, txn); n != 0 {
 		t.Fatalf("%d entries left behind, want 0", n)

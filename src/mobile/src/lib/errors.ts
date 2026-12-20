@@ -18,6 +18,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   ERR_RATE_LIMITED: 'You are doing that too quickly. Please try again in a few minutes.',
   // money movement
   ERR_AMOUNT_INVALID: 'Invalid amount.',
+  ERR_AMOUNT_TOO_LARGE: 'That amount is too large. Enter a smaller amount.',
   ERR_LIMIT_EXCEEDED: 'The amount exceeds your transaction limit.',
   ERR_IDEMPOTENCY_KEY_REQUIRED: 'Invalid request. Please try again.',
   ERR_INSUFFICIENT_BALANCE: 'Insufficient balance for this transaction.',
