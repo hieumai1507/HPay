@@ -127,6 +127,7 @@ Also unmapped: raw database errors (unique violation 23505 on `transactions.reve
 |------|------|---------|-----------|
 | ERR_PIN_WEAK | 400 | PIN is not 6 digits, or all the same digit, or a sequence | auth.ErrWeakPIN |
 | ERR_PIN_NOT_SET | 403 | the user has no PIN; set one first | auth.ErrPINNotSet |
+| ERR_PIN_ALREADY_SET | 409 | `PUT /v1/me/pin` when a PIN already exists; change it with the current PIN or reset it (BUG-0026) | auth.ErrPINAlreadySet |
 | ERR_PIN_INCORRECT | 403 | wrong PIN (counts toward the lockout) | auth.ErrPINIncorrect |
 | ERR_PIN_LOCKED | 429 | five wrong PINs; PIN use locked for 15 minutes | auth.ErrPINLocked |
 | ERR_PIN_COOLING | 403 | a PIN transaction above 10,000 cents ($100.00) within 24 hours of a PIN reset or operator clear | auth.ErrPINCooling |

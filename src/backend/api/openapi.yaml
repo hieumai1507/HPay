@@ -517,6 +517,7 @@ paths:
         "200": { description: "{status: pin_set}" }
         "400": { description: ERR_PIN_WEAK / ERR_VALIDATION }
         "401": { description: ERR_INVALID_CREDENTIALS }
+        "409": { description: "ERR_PIN_ALREADY_SET (a PIN exists: change it with the current PIN or reset it)" }
         "429": { description: ERR_RATE_LIMITED }
     patch:
       tags: [auth]

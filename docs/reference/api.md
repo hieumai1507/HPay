@@ -58,12 +58,12 @@ Role `worker` serves no HTTP. Role comes from `--role=` on `cmd/server`.
 | GET | /v1/transactions/:refCode | user | | WalletHandler.Detail | One transaction |
 | GET | /v1/transactions/:refCode/timeline | user | | TransferHandler.Timeline | Workflow step timeline and terminal error code |
 | GET | /v1/fees/preview | user | | TransferHandler.FeePreview | Fee for an amount |
-| POST | /v1/transactions/request | user | IDEM | TransactionEngineHandler.RequestTransaction | Engine step 1: validate, OfferGuard, create the transaction for any `service_code`. When `auth_required` is `pin` or `otp` the transaction is held in `awaiting_auth` and nothing moves until step 2; `none` starts the workflow at once; a request needing `2fa` is refused (ERR_AUTH_METHOD_UNAVAILABLE) |
+| POST | /v1/transactions/request | user | RateLimitUser 30/min, IDEM | TransactionEngineHandler.RequestTransaction | Engine step 1: validate, OfferGuard, create the transaction for any `service_code`. When `auth_required` is `pin` or `otp` the transaction is held in `awaiting_auth` and nothing moves until step 2; `none` starts the workflow at once; a request needing `2fa` is refused (ERR_AUTH_METHOD_UNAVAILABLE) |
 | POST | /v1/transactions/challenge | user | RateLimitUser 10/min | TransactionEngineHandler.ChallengeTransaction | Issue the OTP for a transaction in the otp band; the code is returned only when APP_ENV=dev |
 | PUT | /v1/me/pin | user | RateLimitUser 10/min | PINHandler.Set | Set the first transaction PIN (account password step-up) |
 | PATCH | /v1/me/pin | user | RateLimitUser 10/min | PINHandler.Change | Change the PIN (current PIN required; same lockout) |
 | POST | /v1/transactions/confirm | user | RateLimitUser 20/min | TransactionEngineHandler.ConfirmTransaction | Engine step 2 (ADR-0014): authenticate with the server-verified PIN (plus OTP for the otp band) and start the recorded workflow once; unknown id and another user's id both return 404; repeated calls return the current state |
-| POST | /v1/transactions/verify | user | none | TransactionEngineHandler.VerifyTransaction | Engine step 3 (2fa): ownership-checked; there is no 2fa provider, so it only reports state for the caller's own transaction |
+| POST | /v1/transactions/verify | user | RateLimitUser 20/min | TransactionEngineHandler.VerifyTransaction | Engine step 3 (2fa): ownership-checked; there is no 2fa provider, so it only reports state for the caller's own transaction |
 
 ## Vaults
 
