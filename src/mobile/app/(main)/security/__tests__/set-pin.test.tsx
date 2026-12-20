@@ -6,8 +6,9 @@ import { ApiError } from '@/src/lib/errors';
 import SetPinScreen from '../set-pin';
 
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack, push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ back: mockBack, push: jest.fn(), replace: mockReplace }),
 }));
 const mockApi = jest.fn();
 jest.mock('@/src/api/client', () => ({ apiRequest: (...a: unknown[]) => mockApi(...a) }));
@@ -25,6 +26,29 @@ describe('Set PIN screen', () => {
   beforeEach(() => {
     mockApi.mockReset();
     mockBack.mockReset();
+    mockReplace.mockReset();
+  });
+
+  // BUG-0026: the server refuses to replace an existing PIN here (409). The user has a PIN, so the way on is
+  // the change/reset screen; the screen must say so and offer it instead of leaving them on a dead end.
+  it('ERR_PIN_ALREADY_SET explains it and offers the change or reset screen', async () => {
+    mockApi.mockRejectedValue(new ApiError('ERR_PIN_ALREADY_SET', 409));
+    renderWithClient(<SetPinScreen />);
+    fill();
+    await pressAsync(submit());
+    await waitFor(() => expect(screen.getByText(/A PIN is already set/)).toBeTruthy());
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByLabelText('Change or reset PIN'));
+    expect(mockReplace).toHaveBeenCalledWith('/(main)/security/reset-pin');
+  });
+
+  it('other errors do not show the change or reset button', async () => {
+    mockApi.mockRejectedValue(new ApiError('ERR_PIN_WEAK', 400));
+    renderWithClient(<SetPinScreen />);
+    fill('135791');
+    await pressAsync(submit());
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    expect(screen.queryByLabelText('Change or reset PIN')).toBeNull();
   });
 
   it('happy path: sends PUT /v1/me/pin once with password and new_pin, then confirms', async () => {
