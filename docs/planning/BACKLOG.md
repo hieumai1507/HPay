@@ -50,6 +50,31 @@ Source: a read of `ledger/ledger.go` and `transfer/service.go`. Verdict: ledger 
 | Q4 | `ledger.PostWithQueries` inserts one entry per leg in a loop. Batch insert (`CopyFrom` or `unnest`) if postings with many legs appear | Only matters for multi-leg postings; ignore for 2-3 legs |
 | Q5 | Run the full backend test suite and the load test, and read `workflow/`, `outbox/`, `auth/` in the same depth, then extend this section | Verdict above covers two files only |
 
+## Lessons from the `dev-marker/payments` course repo (added 2026-12-20, not scheduled)
+
+Source: a read of `internal/wallet/{holds,reconcile,fx}.go` and `internal/fx/convert.go` in https://github.com/dev-marker/payments (teaching code, MIT; its own README says not to use it as-is for real money). HPay's `fee.Calc` is already stronger than the course (saturating 128-bit math, BUG-0028). Only things HPay lacks or does weaker are listed. Course findings come from a summary of the source, so open the file before copying a design.
+
+| # | Item | Why |
+|---|------|-----|
+| G1 | ADR: fee rounding direction. `fee.satPercent` truncates toward zero, so a percent fee is rounded DOWN (0.10% of 19,999 cents = 19, not 20). Decide "fees charged round up, payouts round down" or keep truncation and document it in `docs/domain/transfer-and-fees.md` | The platform loses up to one cent per transaction; the course makes the direction explicit (`Up` for charges, `Down` for payouts) |
+| G2 | `fee.Service.For` returns fee 0 when no `fee_policies` row matches `(txn_type, kyc_tier)`. Add a startup or test check that every txn type and KYC tier has a row (or log a warning) | A missing seed row silently makes a transaction type free |
+| G3 | Internal ledger reconcile job, read-only, one `REPEATABLE READ` snapshot, returns only violating rows: (a) sum of signed entries per currency is 0, (b) every transaction balances, (c) no non-system wallet is negative, (d) each wallet `balance` equals the sum of its entries, (e) oldest unpublished outbox row older than a threshold. Export the count as a metric; a failed query must show as unknown (NaN), never 0. Check first what `internal/recon` already covers (it looks bank-facing) | Catches drift the posting guard cannot see; (e) is the alert A6 asks for. HIGH value |
+| G4 | Fuzz and property tests for `ledger.ValidateLegs` and `ledger.Post`: random legs, assert sum of entries is 0 and no non-system balance goes negative | Cheap, pins the core invariants |
+| G5 | Chaos test (behind a tag, like the load test): kill Redis or Postgres mid-run, then run the G3 checks | Ties to L1 (12 unexplained failed transfers) and A6 |
+| G6 | When doing A10 (hold, capture, release): design partial capture and hold expiry from the start; the course supports neither (full capture only, no expiry). Also check idempotency BEFORE the frozen-wallet check, the course gets that order wrong | Avoids repeating the course's gaps |
+| G7 | Only if HPay becomes multi-currency: integer rates with `big.Int`, a per-currency exponent table (JPY 0, USD 2, KWD 3), single-use quotes with a TTL on the DB clock, four-entry FX postings. Do not start before a product need | HPay is USD only today |
+
+## Suspense account (added 2026-12-20, not scheduled)
+
+Finding: P2P does NOT route money through a suspense wallet. `workflow/handlers/handlers.go:135` posts sender debit (amount + fee), receiver credit (amount), fee credit to `SYSTEM_FEE`, in ONE `ledger.Post`. A `SYSTEM_SUSPENSE` wallet is seeded (000002:100, 000006:99) and documented, but no Go code uses it (grep over `src/backend`). It is dead.
+
+| # | Item | Why |
+|---|------|-----|
+| S1 | Decide: delete the unused `SYSTEM_SUSPENSE` seed (and its doc lines in `domain/ledger.md`, `wallet.md`, `data-model.md`, `glossary.md`) or give it a job. Do not leave a wallet that looks used | A dead system wallet misleads readers and auditors |
+| S2 | Use a clearing/suspense wallet only for flows where money leaves HPay's control: `TOPUP_BANK`, withdraw, `ORG_DISBURSEMENT` (debit user to suspense, then suspense to bank-out on success or back to user on failure). Same idea as A10; do it together with A10 and A4 | Reserved funds make a failed external call a release, not a mirrored posting. P2P between two HPay wallets does not need it: one atomic posting is already safe |
+| S3 | Optional, product-scale decision: a "GL posting" step that books amount, fee and discount each through hold/suspense accounts, all inside ONE DB transaction (the pattern large production e-wallets use). Benefits: every component of a payment (principal, fee, discount, tax) has its own account and its own trail, finance can reconcile each account on its own, and a later step (settle, refund, partial refund) moves money out of a named account. Cost: 2 to 3 times more entries per transaction, more accounts to reconcile. HPay today books amount and fee in one posting and has no discount or tax account. Adopt it when a discount, voucher, tax or partial-refund feature needs a separate account; combine with G3 (reconcile each account) and A10 | Not needed for plain P2P with a fee. It becomes the right shape once money has more than two parties or components |
+| S4 | Demo feature to exercise S3: bill/service payment with a discount or voucher, booked as a GL posting (principal, fee, discount each to its own hold/suspense account, one DB transaction), plus a partial refund that moves money back out of those accounts. Write it through `hpay-feature` (spec and ADR first; it changes settlement) | Shows the multi-account ledger pattern end to end, and G3 can reconcile each account |
+
 ## Found by the review of the US-dollar change (2026-11-26, not fixed)
 
 Fixed the same day: the split-bill screen crash on a total below one cent per person (HIGH), the per-transaction limit test at 40,001 cents, the wrong "$400.00/day" copy in the mobile KYC and onboarding screens (now $5,000.00, the seeded L1 daily limit), and the raw cents in the fraud AMOUNT_SPIKE text. These remain:

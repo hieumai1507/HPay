@@ -38,6 +38,7 @@ var errTable = []struct {
 	{auth.ErrPhoneTaken, AppError{"ERR_PHONE_TAKEN", "phone already registered", http.StatusConflict}},
 	{auth.ErrWeakPIN, AppError{"ERR_PIN_WEAK", "PIN must be 6 digits and not all the same digit or a sequence", http.StatusBadRequest}},
 	{auth.ErrPINNotSet, AppError{"ERR_PIN_NOT_SET", "set a PIN first", http.StatusForbidden}},
+	{auth.ErrPINAlreadySet, AppError{"ERR_PIN_ALREADY_SET", "a PIN is already set; change it with the current PIN or reset it", http.StatusConflict}},
 	{auth.ErrPINIncorrect, AppError{"ERR_PIN_INCORRECT", "PIN incorrect", http.StatusForbidden}},
 	{auth.ErrPINLocked, AppError{"ERR_PIN_LOCKED", "PIN locked after too many failed attempts; try again later", http.StatusTooManyRequests}},
 	{transfer.ErrTxnNotFound, AppError{"ERR_TXN_NOT_FOUND", "transaction not found", http.StatusNotFound}},

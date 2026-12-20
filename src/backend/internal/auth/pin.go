@@ -22,10 +22,13 @@ import (
 )
 
 var (
-	ErrWeakPIN      = errors.New("PIN must be 6 digits and not all the same digit or a sequence")
-	ErrPINNotSet    = errors.New("no PIN set; set a PIN first")
-	ErrPINIncorrect = errors.New("PIN incorrect")
-	ErrPINLocked    = errors.New("PIN locked after too many failed attempts; try again later")
+	ErrWeakPIN   = errors.New("PIN must be 6 digits and not all the same digit or a sequence")
+	ErrPINNotSet = errors.New("no PIN set; set a PIN first")
+	// ErrPINAlreadySet: SetPIN is for the first PIN. Replacing one needs the current PIN (ChangePIN) or the
+	// one-time-code reset (ADR-0016), never just the password (BUG-0026).
+	ErrPINAlreadySet = errors.New("a PIN is already set; change it with the current PIN or reset it")
+	ErrPINIncorrect  = errors.New("PIN incorrect")
+	ErrPINLocked     = errors.New("PIN locked after too many failed attempts; try again later")
 )
 
 // pinMaxFailures is the number of consecutive failures that locks PIN use.
@@ -61,8 +64,9 @@ func ValidatePIN(pin string) error {
 	return nil
 }
 
-// SetPIN sets the first PIN. It requires the account password (step-up). If a
-// PIN already exists use ChangePIN.
+// SetPIN sets the FIRST PIN. It requires the account password (step-up). If a PIN already exists it is
+// refused with ErrPINAlreadySet and nothing is written: replacing a PIN needs the current PIN (ChangePIN)
+// or the one-time-code reset (BUG-0026).
 func (s *Service) SetPIN(ctx context.Context, userID uuid.UUID, password, newPIN string) error {
 	st, err := s.q.GetUserPINState(ctx, userID)
 	if err != nil {
@@ -75,7 +79,26 @@ func (s *Service) SetPIN(ctx context.Context, userID uuid.UUID, password, newPIN
 	if err := ValidatePIN(newPIN); err != nil {
 		return err
 	}
-	return s.storePIN(ctx, userID, newPIN, "pin.set")
+	// Only after the password is right, so a wrong password learns nothing about whether a PIN exists.
+	if st.PinHash.Valid && st.PinHash.String != "" {
+		s.auditPIN(ctx, userID, "pin.set_refused", "a PIN is already set")
+		return ErrPINAlreadySet
+	}
+	h, err := s.pins.HashPIN(newPIN)
+	if err != nil {
+		return err
+	}
+	// The read above is an early answer; this UPDATE is the real guard (two first-sets can race).
+	n, err := s.q.SetFirstUserPIN(ctx, store.SetFirstUserPINParams{ID: userID, PinHash: pgtype.Text{String: h, Valid: true}})
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		s.auditPIN(ctx, userID, "pin.set_refused", "a PIN is already set")
+		return ErrPINAlreadySet
+	}
+	s.auditPIN(ctx, userID, "pin.set", "")
+	return nil
 }
 
 // ChangePIN replaces the PIN. It requires the CURRENT PIN, which goes through
